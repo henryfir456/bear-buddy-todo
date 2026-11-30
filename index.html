@@ -297,13 +297,13 @@ button { cursor: pointer; }
 </style>
 
 <div class="app">
-  <section class="stage" aria-label="小白熊與小棕熊">
+  <section class="stage" aria-label="熊貓小白與小棕熊">
     <div class="flakes" id="flakes" aria-hidden="true"></div>
     <h1>熊熊代辦清單</h1>
     <p class="sub" id="subline">小白和小棕會陪你把事情一件件做完</p>
     <div class="bears">
       <div class="hill" aria-hidden="true"></div>
-      <button class="bear white" id="bearWhite" type="button" aria-label="小白熊，點一下摸摸頭">
+      <button class="bear white" id="bearWhite" type="button" aria-label="熊貓小白，點一下摸摸頭">
         <span class="bubble" id="bubbleWhite" role="status" aria-live="polite"></span>
       </button>
       <button class="bear brown" id="bearBrown" type="button" aria-label="小棕熊，點一下摸摸頭">
@@ -440,7 +440,8 @@ button { cursor: pointer; }
   function bearSVG(kind) {
     var white = kind === "white";
     var fur = white ? "#fffdfb" : "#c08a62";
-    var inner = white ? "#f8cfcf" : "#e8bf98";
+    var inner = white ? "#5a4743" : "#e8bf98";
+    var limb = white ? "#3a2b28" : fur;   // panda: black ears, arms and feet
     var cheek = white ? "#f7a8a8" : "#f4a46e";
     var line = "#4a3530";
     var scarf = white ? "#8cc4e6" : "#f0b54a";
@@ -450,20 +451,20 @@ button { cursor: pointer; }
     '<ellipse cx="80" cy="178" rx="44" ry="5" fill="rgba(59,43,37,.13)"/>' +
     '<g class="body-wrap">' +
       // feet
-      '<ellipse cx="63" cy="170" rx="13" ry="8" fill="' + fur + '" ' + sw + '/>' +
-      '<ellipse cx="97" cy="170" rx="13" ry="8" fill="' + fur + '" ' + sw + '/>' +
+      '<ellipse cx="63" cy="170" rx="13" ry="8" fill="' + limb + '" ' + sw + '/>' +
+      '<ellipse cx="97" cy="170" rx="13" ry="8" fill="' + limb + '" ' + sw + '/>' +
       // body
       '<path d="M46 132 Q42 168 64 170 L96 170 Q118 168 114 132 Z" fill="' + fur + '" ' + sw + '/>' +
       '<ellipse cx="80" cy="152" rx="16" ry="12" fill="' + (white ? "#ffffff" : "#d8a983") + '"' + (white ? ' stroke="#efe6e2" stroke-width="1.5"' : '') + '/>' +
       // arms
-      '<ellipse cx="47" cy="145" rx="8" ry="12" transform="rotate(22 47 145)" fill="' + fur + '" ' + sw + '/>' +
-      '<g class="arm-r"><ellipse cx="113" cy="145" rx="8" ry="12" transform="rotate(-22 113 145)" fill="' + fur + '" ' + sw + '/></g>' +
+      '<ellipse cx="47" cy="145" rx="8" ry="12" transform="rotate(22 47 145)" fill="' + limb + '" ' + sw + '/>' +
+      '<g class="arm-r"><ellipse cx="113" cy="145" rx="8" ry="12" transform="rotate(-22 113 145)" fill="' + limb + '" ' + sw + '/></g>' +
       // scarf tail
       '<path d="' + (white ? "M100 124 q10 6 8 26 l-10 -2 q0 -14 -6 -20 z" : "M60 124 q-10 6 -8 26 l10 -2 q0 -14 6 -20 z") + '" fill="' + scarf + '" ' + sw + '/>' +
       // head
       '<g class="head">' +
-        '<circle cx="34" cy="38" r="14" fill="' + fur + '" ' + sw + '/>' +
-        '<circle cx="126" cy="38" r="14" fill="' + fur + '" ' + sw + '/>' +
+        '<circle cx="34" cy="38" r="14" fill="' + limb + '" ' + sw + '/>' +
+        '<circle cx="126" cy="38" r="14" fill="' + limb + '" ' + sw + '/>' +
         '<circle cx="35" cy="39" r="7" fill="' + inner + '"/>' +
         '<circle cx="125" cy="39" r="7" fill="' + inner + '"/>' +
         '<path d="M80 26 C128 26 140 58 138 86 C136 114 112 128 80 128 C48 128 24 114 22 86 C20 58 32 26 80 26 Z" fill="' + fur + '" ' + sw + '/>' +
@@ -501,7 +502,7 @@ button { cursor: pointer; }
   bears.brown.el.insertAdjacentHTML("afterbegin", bearSVG("brown"));
 
   var LINES = {
-    patWhite: ["摸摸頭～好舒服", "嘿嘿，最喜歡你了", "今天也一起加油吧！", "再摸一下嘛", "我是小白，軟綿綿的"],
+    patWhite: ["摸摸頭～好舒服", "嘿嘿，最喜歡你了", "今天也一起加油吧！", "再摸一下嘛", "我是熊貓小白，軟綿綿的"],
     patBrown: ["我是小棕！要分你蜂蜜嗎？", "抱抱～", "你超棒的！", "嘿咻！我幫你盯著期限", "耶～被摸頭了"],
     tsundere: ["哼，才不是因為喜歡你才給你摸的！", "哼！只能再摸一下喔", "不要隨便摸我的頭啦！"],
     poked: ["不要一直戳我啦！", "哼！頭都被摸扁了！", "再戳我要生氣囉！"],
