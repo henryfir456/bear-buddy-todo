@@ -30,7 +30,14 @@
   --shadow: 0 6px 20px rgba(59, 43, 37, .08);
   --stage-top: #cfe3ee;
   --stage-bot: #f3f8fb;
+  --rain-top: #bacfd9;
+  --rain-bot: #dce8ee;
+  --box-top: #ddd6f0;
+  --box-bot: #f6eff9;
   --hill: #ffffff;
+  --hill-bot: #f2f7fa;
+  --foot-ink: #5e6e78;
+  --foot-strong: #3b2b25;
   --font-display: "Chiron GoRound TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
   --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --radius: 18px;
@@ -43,7 +50,11 @@
     --honey: #f2b350; --honey-soft: #4a3a22; --cocoa: #c99872;
     --berry: #f07a70; --berry-soft: #4a2a2c; --mint: #6cc7a4; --mint-soft: #1f3b33;
     --snow: #e9eef3; --shadow: 0 6px 22px rgba(0,0,0,.35);
-    --stage-top: #1c2b45; --stage-bot: #2b3a55; --hill: #dfe7ef;
+    --stage-top: #182338; --stage-bot: #253450;
+    --rain-top: #14202e; --rain-bot: #213247;
+    --box-top: #201c36; --box-bot: #2f284c;
+    --hill: #2e3f5b; --hill-bot: #223047;
+    --foot-ink: #b5c4d8; --foot-strong: #f3ece6;
     color-scheme: dark;
   }
 }
@@ -53,7 +64,11 @@
   --honey: #f2b350; --honey-soft: #4a3a22; --cocoa: #c99872;
   --berry: #f07a70; --berry-soft: #4a2a2c; --mint: #6cc7a4; --mint-soft: #1f3b33;
   --snow: #e9eef3; --shadow: 0 6px 22px rgba(0,0,0,.35);
-  --stage-top: #1c2b45; --stage-bot: #2b3a55; --hill: #dfe7ef;
+  --stage-top: #182338; --stage-bot: #253450;
+  --rain-top: #14202e; --rain-bot: #213247;
+  --box-top: #201c36; --box-bot: #2f284c;
+  --hill: #2e3f5b; --hill-bot: #223047;
+  --foot-ink: #b5c4d8; --foot-strong: #f3ece6;
   color-scheme: dark;
 }
 
@@ -85,58 +100,192 @@ button { cursor: pointer; }
   background: linear-gradient(180deg, var(--stage-top), var(--stage-bot));
   box-shadow: var(--shadow);
   padding: 18px 16px 0;
-  min-height: 360px;
+  min-height: 370px;
   display: flex; flex-direction: column;
+  transition: background .6s ease;
 }
-@media (max-width: 820px) { .stage { position: relative; top: 0; min-height: 300px; } }
+.stage[data-weather="rain"] { background: linear-gradient(180deg, var(--rain-top), var(--rain-bot)); }
+.stage[data-weather="musicbox"] { background: linear-gradient(180deg, var(--box-top), var(--box-bot)); }
+@media (max-width: 820px) { .stage { position: relative; top: 0; min-height: 310px; } }
 .stage h1 {
+  position: relative; z-index: 2;
   font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin: 0;
   letter-spacing: .02em; text-wrap: balance;
 }
-.sound-ctl { position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.stage .sub { position: relative; z-index: 2; margin: 2px 0 0; color: var(--ink-soft); font-size: .9rem; }
+
+/* Night sky stars & moon glow (visible in dark mode or musicbox mode) */
+.night-sky {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  opacity: 0; transition: opacity .6s ease;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .night-sky { opacity: 1; } }
+:root[data-theme="dark"] .night-sky { opacity: 1; }
+.stage[data-weather="musicbox"] .night-sky { opacity: .65; }
+.night-sky::before {
+  content: ""; position: absolute; top: 14px; right: 20px; width: 34px; height: 34px;
+  border-radius: 50%;
+  box-shadow: -7px 4px 0 0 rgba(255, 236, 179, .45), 0 0 24px rgba(255, 224, 140, .18);
+  transform: rotate(-18deg);
+}
+.sky-star {
+  position: absolute; border-radius: 50%; background: #fff4d2;
+  animation: twinkle var(--tw, 3.2s) ease-in-out infinite;
+}
+@keyframes twinkle { 0%, 100% { opacity: .2; transform: scale(.8); } 50% { opacity: .9; transform: scale(1.15); } }
+
+/* Sound controls */
+.sound-ctl { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.sound-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .snd {
-  display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 99px;
+  display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 99px;
   padding: 5px 10px 5px 8px; font-size: .78rem; font-weight: 600;
   background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+  transition: opacity .2s, transform .15s, background .2s;
 }
+.snd:active { transform: scale(.96); }
 .snd .off { display: none; }
-.snd[aria-pressed="false"] { color: var(--ink-soft); opacity: .75; }
+.snd[aria-pressed="false"] { color: var(--ink-soft); opacity: .72; }
 .snd[aria-pressed="false"] .on { display: none; }
 .snd[aria-pressed="false"] .off { display: inline; }
-.snd.style { padding: 5px 10px; min-width: 56px; justify-content: center; }
-.stage .sub { margin: 2px 0 0; color: var(--ink-soft); font-size: .9rem; }
-.flakes { position: absolute; inset: 0; pointer-events: none; }
+.snd .eq {
+  display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; margin-left: 1px;
+}
+.snd .eq i {
+  display: block; width: 2px; height: 3px; border-radius: 2px;
+  background: var(--honey); transition: height .2s, opacity .2s;
+}
+.snd[aria-pressed="false"] .eq { display: none; }
+.snd.is-pending .eq i { opacity: .45; animation: eq-wait 1.6s ease-in-out infinite; }
+.snd.is-playing .eq i:nth-child(1) { animation: eq-bar .72s ease-in-out infinite; }
+.snd.is-playing .eq i:nth-child(2) { animation: eq-bar .58s ease-in-out .15s infinite; }
+.snd.is-playing .eq i:nth-child(3) { animation: eq-bar .82s ease-in-out .3s infinite; }
+@keyframes eq-bar { 0%, 100% { height: 3px; } 50% { height: 11px; } }
+@keyframes eq-wait { 0%, 100% { opacity: .3; } 50% { opacity: .85; } }
+
+.vol-wrap {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--surface); border-radius: 99px; padding: 4px 9px;
+  box-shadow: var(--shadow); color: var(--ink-soft);
+}
+.vol-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 56px; height: 4px; border-radius: 99px;
+  background: var(--line); outline: none; cursor: pointer;
+}
+.vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--honey); border: 2px solid var(--surface);
+  box-shadow: 0 1px 3px rgba(0,0,0,.22);
+}
+.vol-slider::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--honey); border: 2px solid var(--surface);
+  box-shadow: 0 1px 3px rgba(0,0,0,.22);
+}
+
+.style-pills {
+  display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px;
+  border-radius: 99px; background: color-mix(in srgb, var(--surface) 75%, transparent);
+  backdrop-filter: blur(6px); box-shadow: var(--shadow);
+}
+.style-pill {
+  border: 0; background: none; border-radius: 99px;
+  padding: 4px 10px; font-size: .76rem; font-weight: 600; color: var(--ink-soft);
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.style-pill:hover { color: var(--ink); }
+.style-pill[aria-pressed="true"] {
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 1px 4px rgba(59, 43, 37, .12);
+}
+
+/* Weather layer (snow / rain / stardust) */
+.flakes { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
 .flake {
-  position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--snow); opacity: .85;
+  position: absolute; top: -12px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--snow); opacity: var(--op, .8);
   animation: fall linear infinite;
 }
-@keyframes fall { to { transform: translate3d(var(--drift, 10px), 420px, 0); } }
+.raindrop {
+  position: absolute; top: -24px; width: 1.5px; height: var(--len, 16px); border-radius: 2px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .62));
+  opacity: var(--op, .65);
+  animation: rain-fall linear infinite;
+}
+.stardust {
+  position: absolute; bottom: -12px; width: var(--sz, 5px); height: var(--sz, 5px); border-radius: 50%;
+  background: radial-gradient(circle, #fff8d6 0%, #f5c969 65%, transparent 100%);
+  box-shadow: 0 0 8px rgba(245, 201, 105, .65);
+  animation: star-float ease-in-out infinite;
+}
+@keyframes fall { to { transform: translate3d(var(--drift, 10px), 440px, 0); } }
+@keyframes rain-fall {
+  from { transform: translate3d(0, 0, 0) rotate(11deg); }
+  to { transform: translate3d(-44px, 460px, 0) rotate(11deg); }
+}
+@keyframes star-float {
+  0% { transform: translate3d(0, 0, 0) scale(.5); opacity: 0; }
+  25% { opacity: .9; }
+  75% { opacity: .75; }
+  100% { transform: translate3d(var(--drift, 14px), -360px, 0) scale(1.1); opacity: 0; }
+}
+
+/* Floating music notes when playing */
+.notes { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.note-float {
+  position: absolute; font-size: 14px; font-weight: 700; color: var(--honey);
+  opacity: 0; will-change: transform, opacity;
+  animation: note-rise 2.4s ease-out forwards;
+}
+@keyframes note-rise {
+  0% { transform: translate(0, 0) scale(.6) rotate(-8deg); opacity: 0; }
+  18% { opacity: .82; }
+  100% { transform: translate(var(--ndx, 12px), -54px) scale(1.05) rotate(var(--nrot, 12deg)); opacity: 0; }
+}
 
 .bears {
-  position: relative; flex: 1;
+  position: relative; z-index: 2; flex: 1;
   display: flex; justify-content: center; align-items: flex-end; gap: 4px;
   padding-top: 56px;
 }
 .hill {
-  position: absolute; left: -10%; right: -10%; bottom: -40px; height: 110px;
-  background: var(--hill); border-radius: 50% 50% 0 0;
+  position: absolute; left: -10%; right: -10%; bottom: -40px; height: 112px;
+  background: linear-gradient(180deg, var(--hill) 0%, var(--hill-bot) 100%);
+  border-radius: 50% 50% 0 0;
+  box-shadow: inset 0 6px 14px rgba(255, 255, 255, .14);
+  transition: background .5s ease;
 }
 .bear {
-  position: relative; width: 46%; max-width: 160px;
+  position: relative; width: 46%; max-width: 162px;
   background: none; border: 0; padding: 0; margin: 0 0 18px;
   -webkit-tap-highlight-color: transparent;
+  transition: transform .45s cubic-bezier(.3,1.5,.5,1);
 }
+.bear.white.cuddle { transform: translateX(7px) rotate(3deg); }
+.bear.brown.cuddle { transform: translateX(-7px) rotate(-3deg); }
 .bear svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bear .sway-wrap { transform-origin: 50% 94%; transform-box: fill-box; }
+.stage.is-playing .bear:not(.sleep) .sway-wrap {
+  animation: groove var(--beat-dur, 1.62s) ease-in-out infinite;
+}
+.stage.is-playing .bear.brown:not(.sleep) .sway-wrap {
+  animation-direction: alternate-reverse;
+}
+@keyframes groove {
+  0%, 100% { transform: rotate(-2.3deg) translateY(0); }
+  50% { transform: rotate(2.3deg) translateY(-2.5px); }
+}
 .bear .body-wrap { transform-origin: 50% 100%; transform-box: fill-box; animation: breathe 3.2s ease-in-out infinite; }
 .bear.brown .body-wrap { animation-delay: -1.6s; }
-@keyframes breathe { 50% { transform: scale(1.02, .985); } }
+@keyframes breathe { 50% { transform: scale(1.022, .982); } }
 .bear .head { transform-origin: 50% 80%; transform-box: fill-box; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
 .bear:hover .head, .bear:focus-visible .head { transform: rotate(-6deg); }
 .bear.brown:hover .head, .bear.brown:focus-visible .head { transform: rotate(6deg); }
 .bear .eye-open { transform-origin: center; transform-box: fill-box; }
 .bear.blink .eye-open { transform: scaleY(.1); }
-.bear .cheek { transform-origin: center; transform-box: fill-box; transition: transform .25s; }
+.bear .cheek { transform-origin: center; transform-box: fill-box; transition: transform .25s, opacity .25s; }
 /* expressions: default smile, .happy, .angry, .sad, .sleep */
 .bear .eye-closed, .bear .eye-happy, .bear .brow-angry, .bear .brow-sad, .bear .anger,
 .bear .tear, .bear .zzz, .bear .mouth-open, .bear .mouth-frown, .bear .mouth-sad { display: none; }
@@ -145,11 +294,15 @@ button { cursor: pointer; }
 .bear.happy .mouth-smile { display: none; }
 .bear.angry .brow-angry, .bear.angry .anger, .bear.angry .mouth-frown { display: inline; }
 .bear.angry .mouth-smile { display: none; }
-.bear.angry .cheek { transform: scale(1.25); }
+.bear.angry .cheek { transform: scale(1.22); }
 .bear.angry .head { animation: huff .5s ease-in-out 2; }
-.bear.angry .anger { animation: throb .6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
-@keyframes huff { 25% { transform: translateX(-3px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(3deg); } }
-@keyframes throb { 50% { transform: scale(1.25); } }
+.bear.angry .anger { animation: puff 1.2s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes huff { 25% { transform: translateX(-2.5px) rotate(-2.5deg); } 75% { transform: translateX(2.5px) rotate(2.5deg); } }
+@keyframes puff {
+  0% { transform: translate(0, 2px) scale(.85); opacity: .2; }
+  45% { transform: translate(3px, -3px) scale(1.08); opacity: .95; }
+  100% { transform: translate(7px, -9px) scale(1.18); opacity: 0; }
+}
 .bear.sad .brow-sad, .bear.sad .tear, .bear.sad .mouth-sad { display: inline; }
 .bear.sad .mouth-smile { display: none; }
 .bear.sad .head { transform: translateY(4px) rotate(-3deg); }
@@ -159,11 +312,11 @@ button { cursor: pointer; }
 .bear.sleep .eye-closed, .bear.sleep .zzz { display: inline; }
 .bear .arm-r { transform-origin: 20% 80%; transform-box: fill-box; }
 .bear.wave .arm-r { animation: wave .9s ease-in-out; }
-@keyframes wave { 25%, 75% { transform: rotate(-55deg); } 50% { transform: rotate(-30deg); } }
+@keyframes wave { 25%, 75% { transform: rotate(-52deg); } 50% { transform: rotate(-28deg); } }
 .bear.jump svg { animation: jump .7s cubic-bezier(.3,.7,.4,1); }
 @keyframes jump { 30% { transform: translateY(-34px) scale(.97, 1.04); } 60% { transform: translateY(0) scale(1.05,.94); } 80% { transform: translateY(-6px); } }
 .bear.squish svg { animation: squish .45s ease; }
-@keyframes squish { 40% { transform: scale(1.08, .9); } }
+@keyframes squish { 40% { transform: scale(1.09, .89); } }
 .bear .zzz text { font-family: var(--font-display); font-weight: 800; fill: var(--ink-soft); }
 .bear.sleep .zzz { animation: zzz 2.4s ease-in-out infinite; }
 @keyframes zzz { 0% { opacity: 0; transform: translate(0, 6px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -10px); } }
@@ -171,15 +324,17 @@ button { cursor: pointer; }
 .bubble {
   position: absolute; bottom: calc(100% - 8px); left: 50%;
   translate: -50% 0;
-  width: max-content; max-width: 170px;
+  width: max-content; max-width: 148px;
   background: var(--surface); color: var(--ink);
-  border-radius: 14px; padding: 7px 11px;
-  font-family: var(--font-display); font-weight: 600; font-size: .86rem; line-height: 1.35;
+  border-radius: 14px; padding: 7px 10px;
+  font-family: var(--font-display); font-weight: 600; font-size: .83rem; line-height: 1.35;
   box-shadow: var(--shadow);
   opacity: 0; transform: translateY(6px) scale(.9);
   transition: opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1);
-  pointer-events: none; text-align: center; z-index: 2;
+  pointer-events: none; text-align: center; z-index: 4;
 }
+.bear.white .bubble { left: 50%; }
+.bear.brown .bubble { left: 50%; }
 .bubble::after {
   content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px;
   border: 7px solid transparent; border-top-color: var(--surface);
@@ -187,11 +342,11 @@ button { cursor: pointer; }
 .bubble.show { opacity: 1; transform: none; }
 
 .stage-foot {
-  position: relative; z-index: 1;
+  position: relative; z-index: 2;
   display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  padding: 10px 2px 14px; font-size: .82rem; color: #5e6e78;
+  padding: 10px 2px 14px; font-size: .82rem; color: var(--foot-ink);
 }
-.stage-foot b { font-variant-numeric: tabular-nums; color: #3b2b25; } /* sits on the snow hill in both themes */
+.stage-foot b { font-variant-numeric: tabular-nums; color: var(--foot-strong); }
 
 .particles { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
 .particle {
@@ -303,27 +458,41 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .flakes { display: none; }
+  .flakes, .notes { display: none; }
 }
 </style>
 
 <div class="app">
-  <section class="stage" aria-label="熊貓小白與小棕熊">
+  <section class="stage" id="stage" data-weather="lofi" aria-label="熊貓小白與小棕熊">
+    <div class="night-sky" id="nightSky" aria-hidden="true"></div>
     <div class="flakes" id="flakes" aria-hidden="true"></div>
+    <div class="notes" id="musicNotes" aria-hidden="true"></div>
     <h1>熊熊代辦清單</h1>
     <p class="sub" id="subline">小白和小棕會陪你把事情一件件做完</p>
     <div class="sound-ctl" id="soundCtl" role="group" aria-label="聲音">
-      <button class="snd" id="btnMusic" type="button" aria-pressed="true" aria-label="背景音樂">
-        <svg class="on" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/></svg>
-        <svg class="off" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/><path d="M2 2l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <span>音樂</span>
-      </button>
-      <button class="snd style" id="btnStyle" type="button" aria-label="音樂風格">Lo-fi</button>
-      <button class="snd" id="btnSfx" type="button" aria-pressed="true" aria-label="音效">
-        <svg class="on" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5q2 2.5 0 5M15.5 5q4 5 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <svg class="off" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5l5 5M18 7.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <span>音效</span>
-      </button>
+      <div class="sound-row">
+        <button class="snd is-pending" id="btnMusic" type="button" aria-pressed="true" aria-label="背景音樂">
+          <svg class="on" width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/></svg>
+          <svg class="off" width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/><path d="M2 2l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span>音樂</span>
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <button class="snd" id="btnSfx" type="button" aria-pressed="true" aria-label="音效">
+          <svg class="on" width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5q2 2.5 0 5M15.5 5q4 5 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="off" width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5l5 5M18 7.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>音效</span>
+        </button>
+        <label class="vol-wrap" title="背景音樂音量">
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13.5 7.5q2 2.5 0 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="sr-only">背景音樂音量</span>
+          <input class="vol-slider" id="volMusic" type="range" min="0" max="100" value="80" aria-label="背景音樂音量">
+        </label>
+      </div>
+      <div class="style-pills" role="group" aria-label="音樂風格">
+        <button class="style-pill" type="button" data-style="lofi" aria-pressed="true">Lo-fi</button>
+        <button class="style-pill" type="button" data-style="rain" aria-pressed="false">雨聲</button>
+        <button class="style-pill" type="button" data-style="musicbox" aria-pressed="false">音樂盒</button>
+      </div>
     </div>
     <div class="bears">
       <div class="hill" aria-hidden="true"></div>
@@ -463,57 +632,85 @@ button { cursor: pointer; }
   // ---------- Bears ----------
   function bearSVG(kind) {
     var white = kind === "white";
-    var fur = white ? "#fffdfb" : "#c08a62";
-    var inner = white ? "#5a4743" : "#e8bf98";
-    var limb = white ? "#3a2b28" : fur;   // panda: black ears, arms and feet
-    var cheek = white ? "#f7a8a8" : "#f4a46e";
-    var line = "#4a3530";
-    var scarf = white ? "#8cc4e6" : "#f0b54a";
-    var sw = 'stroke="' + line + '" stroke-width="2.6" stroke-linejoin="round"';
+    var id = kind;
+    var furTop = white ? "#ffffff" : "#cc9870";
+    var furBot = white ? "#faf5f2" : "#b88159";
+    var earOuter = white ? "#432e28" : "#c58f67";
+    var earInner = white ? "" : "#604136";
+    var limb = white ? "#432e28" : "#c08a62";
+    var cheekCol = white ? "#ff9eb2" : "#ffd06b";
+    var line = "#432e28";
+    var scarf = white ? "#88c2e6" : "#f0b44c";
+    var scarfStripe = white ? "#bce0f5" : "#fae09e";
+    var sw = 'stroke="' + line + '" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"';
     return '' +
     '<svg viewBox="0 0 160 184" aria-hidden="true">' +
-    '<ellipse cx="80" cy="178" rx="44" ry="5" fill="rgba(59,43,37,.13)"/>' +
+    '<defs>' +
+      '<linearGradient id="fur-' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + furTop + '"/>' +
+        '<stop offset="100%" stop-color="' + furBot + '"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="cheek-' + id + '" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="0%" stop-color="' + cheekCol + '" stop-opacity=".92"/>' +
+        '<stop offset="68%" stop-color="' + cheekCol + '" stop-opacity=".55"/>' +
+        '<stop offset="100%" stop-color="' + cheekCol + '" stop-opacity="0"/>' +
+      '</radialGradient>' +
+    '</defs>' +
+    '<ellipse cx="80" cy="178" rx="44" ry="5" fill="rgba(59,43,37,.14)"/>' +
+    '<g class="sway-wrap">' +
     '<g class="body-wrap">' +
-      // feet
+      // feet + soft paw pads
       '<ellipse cx="63" cy="170" rx="13" ry="8" fill="' + limb + '" ' + sw + '/>' +
       '<ellipse cx="97" cy="170" rx="13" ry="8" fill="' + limb + '" ' + sw + '/>' +
-      // body
-      // body starts high so it tucks under the head: one continuous neck
-      '<path d="M52 110 C40 128 38 168 64 170 L96 170 C122 168 120 128 108 110 Z" fill="' + fur + '" ' + sw + '/>' +
-      '<ellipse cx="80" cy="152" rx="16" ry="12" fill="' + (white ? "#ffffff" : "#d8a983") + '"' + (white ? ' stroke="#efe6e2" stroke-width="1.5"' : '') + '/>' +
-      // arms
-      '<ellipse cx="47" cy="145" rx="8" ry="12" transform="rotate(22 47 145)" fill="' + limb + '" ' + sw + '/>' +
-      '<g class="arm-r"><ellipse cx="113" cy="145" rx="8" ry="12" transform="rotate(-22 113 145)" fill="' + limb + '" ' + sw + '/></g>' +
-      // scarf wraps the neck, drawn under the head
-      '<path d="M44 116 Q80 138 116 116 L117 127 Q80 150 43 127 Z" fill="' + scarf + '" ' + sw + '/>' +
-      '<path d="' + (white ? "M98 132 q10 4 9 22 l-10 -1 q0 -12 -5 -18 z" : "M62 132 q-10 4 -9 22 l10 -1 q0 -12 5 -18 z") + '" fill="' + scarf + '" ' + sw + '/>' +
-      // head
+      '<ellipse cx="63" cy="171.5" rx="4.5" ry="2.6" fill="' + (white ? "#6b544d" : "#9c6a47") + '" opacity=".45"/>' +
+      '<ellipse cx="97" cy="171.5" rx="4.5" ry="2.6" fill="' + (white ? "#6b544d" : "#9c6a47") + '" opacity=".45"/>' +
+      // chubby mochi body
+      '<path d="M51 112 C38 130 37 168 64 170 L96 170 C123 168 122 130 109 112 Z" fill="url(#fur-' + id + ')" ' + sw + '/>' +
+      '<ellipse cx="80" cy="153" rx="16.5" ry="12" fill="' + (white ? "#ffffff" : "#dbb08b") + '"' + (white ? ' stroke="#f1e7e2" stroke-width="1.4"' : ' opacity=".88"') + '/>' +
+      // stubby arms
+      '<ellipse cx="46" cy="145" rx="8.2" ry="11.8" transform="rotate(24 46 145)" fill="' + limb + '" ' + sw + '/>' +
+      '<g class="arm-r"><ellipse cx="114" cy="145" rx="8.2" ry="11.8" transform="rotate(-24 114 145)" fill="' + limb + '" ' + sw + '/></g>' +
+      // soft shadow under scarf
+      '<path d="M46 126 Q80 147 114 126 L114 132 Q80 153 46 132 Z" fill="rgba(59,43,37,.1)"/>' +
+      // cozy scarf with knit stripe detail
+      '<path d="M44 117 Q80 139 116 117 L117 128 Q80 151 43 128 Z" fill="' + scarf + '" ' + sw + '/>' +
+      '<path d="M53 127 Q80 142 107 127" fill="none" stroke="' + scarfStripe + '" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="' + (white ? "M98 133 q10 4 9 22 l-10 -1 q0 -12 -5 -18 z" : "M62 133 q-10 4 -9 22 l10 -1 q0 -12 5 -18 z") + '" fill="' + scarf + '" ' + sw + '/>' +
+      '<path d="' + (white ? "M97 148 l9 1" : "M63 148 l-9 1") + '" stroke="' + scarfStripe + '" stroke-width="2" stroke-linecap="round" opacity=".85"/>' +
+      // mochi head (no black eye rings on White; clustered cute features)
       '<g class="head">' +
-        '<circle cx="34" cy="38" r="14" fill="' + limb + '" ' + sw + '/>' +
-        '<circle cx="126" cy="38" r="14" fill="' + limb + '" ' + sw + '/>' +
-        '<circle cx="35" cy="39" r="7" fill="' + inner + '"/>' +
-        '<circle cx="125" cy="39" r="7" fill="' + inner + '"/>' +
-        '<path d="M80 26 C128 26 140 58 138 86 C136 114 112 128 80 128 C48 128 24 114 22 86 C20 58 32 26 80 26 Z" fill="' + fur + '" ' + sw + '/>' +
-        '<ellipse class="cheek" cx="42" cy="96" rx="11" ry="7" fill="' + cheek + '" opacity=".85"/>' +
-        '<ellipse class="cheek" cx="118" cy="96" rx="11" ry="7" fill="' + cheek + '" opacity=".85"/>' +
-        // eyes
+        '<circle cx="36" cy="40" r="13.5" fill="' + earOuter + '" ' + sw + '/>' +
+        '<circle cx="124" cy="40" r="13.5" fill="' + earOuter + '" ' + sw + '/>' +
+        (earInner ? '<circle cx="37" cy="41" r="6.5" fill="' + earInner + '"/><circle cx="123" cy="41" r="6.5" fill="' + earInner + '"/>' : '') +
+        '<path d="M80 28 C124 28 139 54 140 85 C141 113 116 129 80 129 C44 129 19 113 20 85 C21 54 36 28 80 28 Z" fill="url(#fur-' + id + ')" ' + sw + '/>' +
+        // soft top highlight for mochi sheen
+        '<path d="M56 38 Q80 31 104 38" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="' + (white ? ".7" : ".24") + '"/>' +
+        // feathered low mochi cheeks
+        '<ellipse class="cheek" cx="40" cy="98" rx="14.5" ry="10.5" fill="url(#cheek-' + id + ')"/>' +
+        '<ellipse class="cheek" cx="120" cy="98" rx="14.5" ry="10.5" fill="url(#cheek-' + id + ')"/>' +
+        // clustered glossy bead eyes
         '<g class="look"><g class="eye-open" fill="' + line + '">' +
-          '<ellipse cx="58" cy="84" rx="4.2" ry="5"/><ellipse cx="102" cy="84" rx="4.2" ry="5"/>' +
-          '<circle cx="59.4" cy="82.2" r="1.4" fill="#fff"/><circle cx="103.4" cy="82.2" r="1.4" fill="#fff"/>' +
+          '<ellipse cx="61" cy="86" rx="4.3" ry="4.7"/><ellipse cx="99" cy="86" rx="4.3" ry="4.7"/>' +
+          '<circle cx="62.4" cy="84.3" r="1.4" fill="#fff"/><circle cx="100.4" cy="84.3" r="1.4" fill="#fff"/>' +
         '</g></g>' +
-        '<g class="eye-happy" fill="none" stroke="' + line + '" stroke-width="3" stroke-linecap="round"><path d="M52 86 q6 -8 12 0"/><path d="M96 86 q6 -8 12 0"/></g>' +
-        '<g class="eye-closed" fill="none" stroke="' + line + '" stroke-width="3" stroke-linecap="round"><path d="M52 84 q6 5 12 0"/><path d="M96 84 q6 5 12 0"/></g>' +
-        '<g class="brow-angry" fill="none" stroke="' + line + '" stroke-width="3" stroke-linecap="round"><path d="M49 70 l15 7"/><path d="M111 70 l-15 7"/></g>' +
-        '<g class="brow-sad" fill="none" stroke="' + line + '" stroke-width="3" stroke-linecap="round"><path d="M49 77 l15 -6"/><path d="M111 77 l-15 -6"/></g>' +
-        '<path class="anger" d="M120 40 q5 5 0 10 M126 34 q5 -5 10 0 M142 40 q-5 5 0 10 M126 56 q5 5 10 0" fill="none" stroke="#e0453a" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<path class="tear" d="M57 92 q5 8 0 11 q-5 -3 0 -11z" fill="#8cc9ee" stroke="' + line + '" stroke-width="1.2"/>' +
-        // nose + mouths
-        '<ellipse cx="80" cy="91" rx="3.4" ry="2.5" fill="' + line + '"/>' +
-        '<path class="mouth-smile" d="M74 95 q3 4 6 0 q3 4 6 0" fill="none" stroke="' + line + '" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path class="mouth-open" d="M73 95 q7 11 14 0 z" fill="#e06b66" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<path class="mouth-frown" d="M73 100 q7 -7 14 0" fill="none" stroke="' + line + '" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<path class="mouth-sad" d="M73 100 q3.5 -4 7 0 q3.5 -4 7 0" fill="none" stroke="' + line + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<g class="eye-happy" fill="none" stroke="' + line + '" stroke-width="2.9" stroke-linecap="round"><path d="M55 88 q6 -7.5 12 0"/><path d="M93 88 q6 -7.5 12 0"/></g>' +
+        '<g class="eye-closed" fill="none" stroke="' + line + '" stroke-width="2.9" stroke-linecap="round"><path d="M55 86 q6 5 12 0"/><path d="M93 86 q6 5 12 0"/></g>' +
+        '<g class="brow-angry" fill="none" stroke="' + line + '" stroke-width="2.8" stroke-linecap="round"><path d="M54 74 l12 5"/><path d="M106 74 l-12 5"/></g>' +
+        '<g class="brow-sad" fill="none" stroke="' + line + '" stroke-width="2.8" stroke-linecap="round"><path d="M54 79 l12 -5"/><path d="M106 79 l-12 -5"/></g>' +
+        // cute soft steam puff for pouting (replaces harsh red anime vein)
+        '<g class="anger">' +
+          '<circle cx="129" cy="54" r="5" fill="#fff8f5" stroke="#f09a96" stroke-width="1.8"/>' +
+          '<circle cx="137" cy="45" r="3.4" fill="#fff8f5" stroke="#f09a96" stroke-width="1.6"/>' +
+        '</g>' +
+        '<path class="tear" d="M60 93 q4.5 7.5 0 10.5 q-4.5 -3 0 -10.5z" fill="#8cc9ee" stroke="' + line + '" stroke-width="1.2"/>' +
+        // tiny subtle nose + cute w mouth
+        '<ellipse cx="80" cy="90.5" rx="2.4" ry="1.7" fill="' + line + '" opacity=".85"/>' +
+        '<path class="mouth-smile" d="M73.5 94.5 q3.25 4 6.5 0 q3.25 4 6.5 0" fill="none" stroke="' + line + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path class="mouth-open" d="M73.5 94.5 q6.5 10.5 13 0 z" fill="#e5736e" stroke="' + line + '" stroke-width="2.3" stroke-linejoin="round"/>' +
+        '<path class="mouth-frown" d="M74 99 q6 -5.5 12 0" fill="none" stroke="' + line + '" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path class="mouth-sad" d="M73.5 99.5 q3.25 -3.6 6.5 0 q3.25 -3.6 6.5 0" fill="none" stroke="' + line + '" stroke-width="2.3" stroke-linecap="round"/>' +
       '</g>' +
+    '</g>' +
     '</g>' +
     '<g class="zzz"><text x="128" y="22" font-size="18">Z</text><text x="142" y="8" font-size="12">z</text></g>' +
     '</svg>';
@@ -646,52 +843,172 @@ button { cursor: pointer; }
     });
   }
 
+  // ---------- Stage weather, night sky & floating music notes ----------
+  var stageEl = $("#stage");
+  var StageFX = (function () {
+    var sky = $("#nightSky");
+    for (var s = 0; s < 14; s++) {
+      var st = document.createElement("span");
+      st.className = "sky-star";
+      var sz = 1.5 + Math.random() * 2.2;
+      st.style.width = st.style.height = sz.toFixed(1) + "px";
+      st.style.left = (6 + Math.random() * 84).toFixed(1) + "%";
+      st.style.top = (6 + Math.random() * 44).toFixed(1) + "%";
+      st.style.setProperty("--tw", (2.4 + Math.random() * 2.6).toFixed(1) + "s");
+      st.style.animationDelay = (-Math.random() * 4).toFixed(1) + "s";
+      sky.appendChild(st);
+    }
+
+    var box = $("#flakes");
+    var curWeather = "";
+    function setWeather(kind) {
+      if (curWeather === kind) return;
+      curWeather = kind;
+      stageEl.setAttribute("data-weather", kind);
+      box.innerHTML = "";
+      if (kind === "rain") {
+        for (var i = 0; i < 30; i++) {
+          var r = document.createElement("span");
+          r.className = "raindrop";
+          r.style.left = (Math.random() * 112).toFixed(1) + "%";
+          r.style.setProperty("--len", (12 + Math.random() * 14).toFixed(0) + "px");
+          r.style.setProperty("--op", (0.28 + Math.random() * 0.42).toFixed(2));
+          r.style.animationDuration = (0.7 + Math.random() * 0.55).toFixed(2) + "s";
+          r.style.animationDelay = (-Math.random() * 2).toFixed(2) + "s";
+          box.appendChild(r);
+        }
+      } else if (kind === "musicbox") {
+        for (var j = 0; j < 20; j++) {
+          var d = document.createElement("span");
+          d.className = "stardust";
+          d.style.left = (4 + Math.random() * 92).toFixed(1) + "%";
+          d.style.setProperty("--sz", (3 + Math.random() * 4).toFixed(1) + "px");
+          d.style.setProperty("--drift", ((Math.random() - 0.5) * 44).toFixed(0) + "px");
+          d.style.animationDuration = (5.5 + Math.random() * 5.5).toFixed(1) + "s";
+          d.style.animationDelay = (-Math.random() * 10).toFixed(1) + "s";
+          box.appendChild(d);
+        }
+      } else {
+        for (var k = 0; k < 20; k++) {
+          var f = document.createElement("span");
+          f.className = "flake";
+          var size = 2.6 + Math.random() * 4.8;
+          f.style.width = f.style.height = size.toFixed(1) + "px";
+          f.style.left = (Math.random() * 100).toFixed(1) + "%";
+          f.style.setProperty("--op", (0.45 + Math.random() * 0.45).toFixed(2));
+          f.style.animationDuration = (7 + Math.random() * 8).toFixed(1) + "s";
+          f.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
+          f.style.setProperty("--drift", ((Math.random() - 0.5) * 60).toFixed(0) + "px");
+          box.appendChild(f);
+        }
+      }
+    }
+
+    var notesBox = $("#musicNotes");
+    var NOTE_GLYPHS = ["♪", "♫", "♩"];
+    function spawnNote() {
+      if (sleeping || document.hidden) return;
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var n = document.createElement("span");
+      n.className = "note-float";
+      n.textContent = pick(NOTE_GLYPHS);
+      n.style.left = (22 + Math.random() * 56).toFixed(0) + "%";
+      n.style.bottom = (132 + Math.random() * 34).toFixed(0) + "px";
+      n.style.setProperty("--ndx", ((Math.random() - 0.5) * 34).toFixed(0) + "px");
+      n.style.setProperty("--nrot", ((Math.random() - 0.5) * 28).toFixed(0) + "deg");
+      notesBox.appendChild(n);
+      setTimeout(function () { n.remove(); }, 2450);
+    }
+
+    return { setWeather: setWeather, spawnNote: spawnNote };
+  })();
+
   // ---------- Soothing sound (all generated live with Web Audio; no audio files) ----------
   // Styles modelled on the relaxing music people play while studying:
-  //   lofi     – mellow electric piano, jazzy 9th chords, soft swung beat (no crackle or hi-hats)
-  //   rain     – gentle rain ambience with slow, sparse piano chords
-  //   musicbox – light music-box melody over warm pads
+  //   lofi     – warm Rhodes electric piano, 8-bar A/B 9th chords, stereo spread & soft swung beat
+  //   rain     – stereo pink-noise rain ambience with droplets & sparse piano chords
+  //   musicbox – gentle music-box motif melody over lush warm pads
   var Sound = (function () {
     var PREF = "bear-buddy-todo:sound";
-    var prefs = { music: true, sfx: true, style: "lofi" };
+    var prefs = { music: true, sfx: true, style: "lofi", vol: 0.8 };
     try { var raw = localStorage.getItem(PREF); if (raw) prefs = Object.assign(prefs, JSON.parse(raw)); } catch (e) {}
     function savePrefs() { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch (e) {} }
     var STYLES = { lofi: "Lo-fi", rain: "雨聲", musicbox: "音樂盒" };
-    var ORDER = ["lofi", "rain", "musicbox"];
     if (!STYLES[prefs.style]) prefs.style = "lofi";
+    if (typeof prefs.vol !== "number" || isNaN(prefs.vol)) prefs.vol = 0.8;
+    prefs.vol = Math.max(0, Math.min(1, prefs.vol));
 
     var AC = window.AudioContext || window.webkitAudioContext;
-    var ctx = null, master, musicBus, musicTone, sfxBus, verb, noiseBuf, timer = 0, nextStep = 0, step = 0, beds = [];
+    var ctx = null, comp, master, musicBus, musicTone, sfxBus, verb, noiseBuf, pinkBuf;
+    var timer = 0, noteTimer = 0, switchTimer = 0, nextStep = 0, step = 0, beds = [], playing = false;
     function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
     function impulse(sec) {
       var len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(2, len, ctx.sampleRate);
       for (var c = 0; c < 2; c++) {
         var d = buf.getChannelData(c);
-        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7);
+      }
+      return buf;
+    }
+    function makePinkBuf(sec) {
+      var len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (var c = 0; c < 2; c++) {
+        var d = buf.getChannelData(c);
+        var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (var i = 0; i < len; i++) {
+          var w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.055;
+          b6 = w * 0.115926;
+        }
       }
       return buf;
     }
     function init() {
       if (ctx || !AC) return !!ctx;
       try { ctx = new AC(); } catch (e) { return false; }
-      master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
-      verb = ctx.createConvolver(); verb.buffer = impulse(3);
-      var wet = ctx.createGain(); wet.gain.value = 0.35; verb.connect(wet); wet.connect(master);
-      musicTone = ctx.createBiquadFilter(); musicTone.type = "lowpass"; musicTone.frequency.value = 2400; musicTone.Q.value = 0.4;
+      comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 3;
+      comp.attack.value = 0.01; comp.release.value = 0.22;
+      master = ctx.createGain(); master.gain.value = 0.9;
+      comp.connect(master); master.connect(ctx.destination);
+
+      verb = ctx.createConvolver(); verb.buffer = impulse(2.8);
+      var wet = ctx.createGain(); wet.gain.value = 0.32; verb.connect(wet); wet.connect(comp);
+
+      musicTone = ctx.createBiquadFilter(); musicTone.type = "lowpass"; musicTone.frequency.value = 2400; musicTone.Q.value = 0.45;
       musicBus = ctx.createGain(); musicBus.gain.value = 0;
-      musicTone.connect(musicBus); musicBus.connect(master); musicBus.connect(verb);
-      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.5; sfxBus.connect(master); sfxBus.connect(verb);
+      musicTone.connect(musicBus); musicBus.connect(comp); musicBus.connect(verb);
+
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.52; sfxBus.connect(comp); sfxBus.connect(verb);
+
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       var nd = noiseBuf.getChannelData(0); for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      pinkBuf = makePinkBuf(3);
       return true;
     }
+
+    function targetGain() { return Math.max(0.0001, prefs.vol * 0.95); }
+    function pan(dest, val) {
+      if (!ctx.createStereoPanner || !val) return dest;
+      var p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-0.75, Math.min(0.75, val));
+      p.connect(dest);
+      return p;
+    }
+    function pitchPan(m) { return Math.max(-0.45, Math.min(0.45, (m - 64) / 34)); }
 
     // ---- instruments ----
     function env(dest, t, vol, attack, dur) {
       var g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + attack);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + attack);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       g.connect(dest); return g;
     }
@@ -699,150 +1016,260 @@ button { cursor: pointer; }
       var o = ctx.createOscillator(); o.type = type; o.frequency.value = f; if (detune) o.detune.value = detune;
       o.connect(dest); o.start(t); o.stop(t + dur + 0.05); return o;
     }
-    // electric-piano-ish: two slightly detuned sines + soft bell overtone
+    // Warm Rhodes-style electric piano with subtle harmonic bloom & stereo spread
     function epiano(m, t, vol, dur) {
-      var f = mtof(m), g = env(musicTone, t, vol, 0.012, dur);
-      osc("sine", f, g, t, dur, -4); osc("sine", f, g, t, dur, 4);
-      var g2 = env(g, t, 0.18, 0.005, Math.min(dur, 0.9)); osc("sine", f * 2, g2, t, dur);
+      var f = mtof(m), out = pan(musicTone, pitchPan(m));
+      var g = env(out, t, vol, 0.014, dur);
+      osc("sine", f, g, t, dur, -3.5);
+      osc("sine", f, g, t, dur, 3.5);
+      var warm = env(g, t, 0.16, 0.01, Math.min(dur, 1.1));
+      osc("triangle", f, warm, t, dur);
+      var tine = env(g, t, 0.14, 0.004, Math.min(dur, 0.55));
+      osc("sine", f * 2, tine, t, dur);
     }
-    function bell(m, t, vol, dur, bus) {
-      var f = mtof(m), g = env(bus || musicTone, t, vol, 0.006, dur);
+    // Soft wooden music-box tine with gentle pluck transient & stereo drift
+    function bell(m, t, vol, dur, bus, panVal) {
+      var f = mtof(m), dest = pan(bus || musicTone, panVal !== undefined ? panVal : pitchPan(m));
+      var g = env(dest, t, vol, 0.005, dur);
       osc("sine", f, g, t, dur);
-      var g2 = env(g, t, 0.14, 0.004, dur * 0.5); osc("sine", f * 3.01, g2, t, dur);
+      var ov = env(g, t, 0.1, 0.003, dur * 0.42);
+      osc("sine", f * 2.756, ov, t, dur * 0.45);
+      var pl = env(g, t, 0.07, 0.002, 0.045);
+      osc("triangle", f * 4, pl, t, 0.05);
     }
     function pad(m, t, vol, dur) {
-      var g = env(musicTone, t, vol, Math.min(1.4, dur / 3), dur);
-      osc("triangle", mtof(m), g, t, dur, -6); osc("sine", mtof(m), g, t, dur, 6);
+      var out = pan(musicTone, pitchPan(m) * 0.85);
+      var g = env(out, t, vol, Math.min(1.5, dur / 3), dur);
+      osc("triangle", mtof(m), g, t, dur, -5.5);
+      osc("sine", mtof(m), g, t, dur, 5.5);
     }
-    function bass(m, t, vol, dur) { var g = env(musicTone, t, vol, 0.02, dur); osc("sine", mtof(m), g, t, dur); }
+    function bass(m, t, vol, dur) {
+      var g = env(musicTone, t, vol, 0.022, dur);
+      osc("sine", mtof(m), g, t, dur);
+      var sub = env(g, t, 0.12, 0.02, Math.min(dur, 0.7));
+      osc("triangle", mtof(m + 12), sub, t, dur);
+    }
     function kick(t, vol) {
-      var g = env(musicBus, t, vol, 0.004, 0.35), o = ctx.createOscillator();
-      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.2);
-      o.connect(g); o.start(t); o.stop(t + 0.4);
+      var g = env(musicBus, t, vol, 0.004, 0.34), o = ctx.createOscillator();
+      o.frequency.setValueAtTime(108, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.19);
+      o.connect(g); o.start(t); o.stop(t + 0.38);
     }
-    function noiseHit(t, vol, type, freq, dur) {
+    function noiseHit(t, vol, type, freq, dur, panVal) {
       var src = ctx.createBufferSource(); src.buffer = noiseBuf;
       var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 0.8;
-      var g = env(musicBus, t, vol, 0.003, dur);
+      var g = env(pan(musicBus, panVal || 0), t, vol, 0.003, dur);
       src.connect(f); f.connect(g); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
     }
-    // looping background textures (vinyl crackle, rain)
+    function rainDrop(t) {
+      var out = pan(musicBus, (Math.random() - 0.5) * 1.2);
+      var g = env(out, t, 0.018 + Math.random() * 0.016, 0.003, 0.12);
+      var o = ctx.createOscillator(); o.type = "sine";
+      var f0 = 1100 + Math.random() * 1200;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f0 * 1.38, t + 0.065);
+      o.connect(g); o.start(t); o.stop(t + 0.14);
+    }
+    // Stereo pink-noise rain bed with gentle breathing LFO
     function startBed(kind) {
       var src = ctx.createBufferSource(), g = ctx.createGain();
-      if (kind === "vinyl") {
-        var b = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = b.getChannelData(0);
-        for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.02 + (Math.random() < 0.0006 ? (Math.random() - 0.5) * 0.9 : 0);
-        src.buffer = b; var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900;
-        src.connect(hp); hp.connect(g); g.gain.value = 0.22;
-      } else {
-        src.buffer = noiseBuf;
-        var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400;
-        var hp2 = ctx.createBiquadFilter(); hp2.type = "highpass"; hp2.frequency.value = 250;
-        src.connect(lp); lp.connect(hp2); hp2.connect(g); g.gain.value = 0.16;
-        var lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.04;
-        lfo.connect(lg); lg.connect(g.gain); lfo.start(); beds.push(lfo);
-      }
+      src.buffer = pinkBuf;
+      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1650; lp.Q.value = 0.5;
+      var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180;
+      src.connect(lp); lp.connect(hp); hp.connect(g); g.gain.value = 0.34;
+      var lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = 0.065; lg.gain.value = 0.07;
+      lfo.connect(lg); lg.connect(g.gain); lfo.start(); beds.push(lfo);
       src.loop = true; g.connect(musicBus); src.start(); beds.push(src);
     }
-    function stopBeds() { beds.forEach(function (n) { try { n.stop(); } catch (e) {} }); beds = []; }
 
-    // ---- composition ----
-    // ii–V–I–vi in C with 9ths/13ths, the classic mellow lo-fi colour
+    // ---- composition: 8-bar A/B progression + motif-based melody ----
     var CHORDS = [
-      { root: 38, notes: [53, 57, 60, 64] },   // Dm9
-      { root: 43, notes: [53, 59, 64, 69] },   // G13
-      { root: 36, notes: [52, 55, 59, 62] },   // Cmaj9
-      { root: 45, notes: [55, 60, 64, 71] }    // Am9
+      // Section A: ii9 – V13 – Imaj9 – vi9
+      { root: 38, notes: [53, 57, 60, 64], tones: [74, 76, 79, 81] },   // Dm9
+      { root: 43, notes: [53, 59, 64, 69], tones: [71, 74, 76, 79] },   // G13
+      { root: 36, notes: [52, 55, 59, 62], tones: [72, 74, 76, 79] },   // Cmaj9
+      { root: 45, notes: [55, 60, 64, 71], tones: [72, 76, 79, 81] },   // Am9
+      // Section B: IVmaj9 – iii7 – ii9 – V13sus4
+      { root: 41, notes: [53, 57, 60, 64], tones: [72, 76, 79, 81] },   // Fmaj9
+      { root: 40, notes: [55, 59, 62, 67], tones: [71, 74, 76, 79] },   // Em7
+      { root: 38, notes: [53, 57, 60, 64], tones: [72, 74, 76, 79] },   // Dm9
+      { root: 43, notes: [53, 57, 60, 67], tones: [72, 74, 79, 81] }    // G13sus4
     ];
-    var PENTA = [69, 72, 74, 76, 79, 81, 84];
+    var PENTA = [69, 71, 72, 74, 76, 79, 81, 84];
     var lastMel = 76;
-    function melody(t, vol, len) {
-      var i = PENTA.indexOf(lastMel); if (i < 0) i = 3;
-      i = Math.max(0, Math.min(PENTA.length - 1, i + Math.round((Math.random() - 0.5) * 3)));
-      lastMel = PENTA[i];
+    var motifDir = 1;
+    function melodyNote(ch, strong) {
+      if (strong || Math.random() < 0.55) {
+        // Prefer a nearby chord tone for lyrical phrasing
+        var best = ch.tones[0], bestDist = 99;
+        ch.tones.forEach(function (n) {
+          var d = Math.abs(n - lastMel) + Math.random() * 2.4;
+          if (d < bestDist) { bestDist = d; best = n; }
+        });
+        lastMel = best;
+        return lastMel;
+      }
+      var idx = PENTA.indexOf(lastMel); if (idx < 0) idx = 4;
+      if (idx <= 1) motifDir = 1;
+      else if (idx >= PENTA.length - 2) motifDir = -1;
+      else if (Math.random() < 0.35) motifDir = -motifDir;
+      idx = Math.max(0, Math.min(PENTA.length - 1, idx + motifDir));
+      lastMel = PENTA[idx];
       return lastMel;
     }
-    var TEMPO = { lofi: 74, rain: 60, musicbox: 66 };
+    var TEMPO = { lofi: 74, rain: 58, musicbox: 66 };
     function stepDur() { return 60 / TEMPO[prefs.style] / 2; }   // 8th notes
 
     function playStep(t, s) {
-      var e = s % 8, bar = Math.floor(s / 8), ch = CHORDS[bar % 4], beatLen = stepDur() * 2;
-      var swing = (e % 2 === 1) ? stepDur() * 0.18 : 0; t += swing;
+      var e = s % 8, bar = Math.floor(s / 8), ch = CHORDS[bar % CHORDS.length], beatLen = stepDur() * 2;
+      var swing = (e % 2 === 1) ? stepDur() * 0.17 : 0; t += swing;
+      var dyn = 0.85 + Math.random() * 0.25;   // gentle human velocity
       if (prefs.style === "lofi") {
-        if (e === 0) { ch.notes.forEach(function (m, i) { epiano(m, t + i * 0.012, 0.055, beatLen * 3.6); }); bass(ch.root, t, 0.16, beatLen * 1.6); }
-        if (e === 5 && Math.random() < 0.5) epiano(ch.notes[2], t, 0.035, beatLen * 1.5);
-        if (e === 5) bass(ch.root + 7, t, 0.1, beatLen);
-        if (e === 0 || (e === 5 && Math.random() < 0.6)) kick(t, 0.32);
-        if (e === 2 || e === 6) noiseHit(t, 0.025, "lowpass", 900, 0.12);   // soft, dull brush
-        if (bar % 2 === 1 && Math.random() < 0.28) epiano(melody(), t, 0.05, 1.4);
+        if (e === 0) {
+          ch.notes.forEach(function (m, i) { epiano(m, t + i * 0.014, 0.052 * dyn, beatLen * 3.7); });
+          bass(ch.root, t, 0.15, beatLen * 1.7);
+        }
+        if (e === 5 && Math.random() < 0.55) epiano(ch.notes[2], t, 0.032 * dyn, beatLen * 1.5);
+        if (e === 5) bass(ch.root + 7, t, 0.095, beatLen);
+        if (e === 0 || (e === 5 && Math.random() < 0.58)) kick(t, 0.28);
+        if (e === 2 || e === 6) noiseHit(t, 0.022, "lowpass", 920, 0.11, e === 2 ? -0.15 : 0.15);
+        // Lyrical phrase with breathing room on bar 3 & 7
+        if (bar % 4 !== 3 && (e === 1 || e === 3 || e === 6) && Math.random() < (e === 3 ? 0.52 : 0.32)) {
+          epiano(melodyNote(ch, e === 3), t, 0.048 * dyn, 1.5);
+        }
       } else if (prefs.style === "rain") {
-        if (e === 0) ch.notes.forEach(function (m, i) { epiano(m, t + i * 0.09, 0.045, beatLen * 4.5); });
-        if (e === 0) bass(ch.root + 12, t, 0.07, beatLen * 3);
-        if ((e === 3 || e === 6) && Math.random() < 0.35) epiano(melody(), t, 0.04, 2.2);
+        if (e === 0) {
+          ch.notes.forEach(function (m, i) { epiano(m, t + i * 0.11, 0.042 * dyn, beatLen * 4.6); });
+          bass(ch.root + 12, t, 0.065, beatLen * 3.2);
+        }
+        if ((e === 3 || e === 6) && Math.random() < 0.42) epiano(melodyNote(ch, e === 3), t, 0.038 * dyn, 2.4);
+        if (Math.random() < 0.28) rainDrop(t + Math.random() * stepDur());
       } else {
-        if (e === 0) ch.notes.forEach(function (m) { pad(m, t, 0.03, beatLen * 4.3); });
-        if (e === 0) bass(ch.root + 12, t, 0.06, beatLen * 3);
-        if (e % 2 === 0 ? Math.random() < 0.7 : Math.random() < 0.25) bell(melody() + 12, t, 0.06, 2);
+        if (e === 0) {
+          ch.notes.forEach(function (m) { pad(m, t, 0.026, beatLen * 4.4); });
+          bass(ch.root + 12, t, 0.055, beatLen * 3.1);
+        }
+        // Gentle music-box arpeggio & motif with subtle rest on phrase endings
+        var hitProb = (bar % 4 === 3 && e >= 5) ? 0.15 : (e % 2 === 0 ? 0.72 : 0.26);
+        if (Math.random() < hitProb) {
+          var note = melodyNote(ch, e === 0 || e === 4) + 12;
+          bell(note, t, 0.054 * dyn, 2.1, musicTone, ((e - 3.5) / 7) * 0.45);
+        }
       }
     }
     function schedule() {
       while (nextStep < ctx.currentTime + 0.5) { playStep(nextStep, step); nextStep += stepDur(); step++; }
     }
+    function updatePlayUI() {
+      var m = $("#btnMusic");
+      var unlocked = !!(ctx && ctx.state === "running");
+      var active = !!(playing && prefs.music && unlocked && !document.hidden);
+      stageEl.classList.toggle("is-playing", active);
+      stageEl.style.setProperty("--beat-dur", (60 / TEMPO[prefs.style] * 2).toFixed(2) + "s");
+      m.classList.toggle("is-playing", active);
+      m.classList.toggle("is-pending", prefs.music && !active);
+      m.title = active ? "背景音樂播放中（點一下靜音）"
+        : prefs.music ? "背景音樂待命（點畫面任一處開始播放）"
+        : "背景音樂：關（點一下播放）";
+    }
     function startMusic() {
-      if (!ctx || timer) return;
-      step = 0; nextStep = ctx.currentTime + 0.15;
-      musicTone.frequency.value = prefs.style === "musicbox" ? 5200 : 2200;
+      if (!ctx || timer) { updatePlayUI(); return; }
+      step = 0; nextStep = ctx.currentTime + 0.12;
+      musicTone.frequency.setTargetAtTime(prefs.style === "musicbox" ? 4800 : 2300, ctx.currentTime, 0.15);
       if (prefs.style === "rain") startBed("rain");
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
-      musicBus.gain.setTargetAtTime(0.9, ctx.currentTime, 1.2);
-      schedule(); timer = setInterval(schedule, 150);
+      musicBus.gain.setTargetAtTime(targetGain(), ctx.currentTime, 0.85);
+      schedule();
+      timer = setInterval(schedule, 150);
+      clearInterval(noteTimer);
+      noteTimer = setInterval(function () { if (Math.random() < 0.65) StageFX.spawnNote(); }, 2300);
+      playing = true;
+      updatePlayUI();
     }
-    function stopMusic() {
+    function stopMusic(fadeSec) {
       if (!ctx) return;
       clearInterval(timer); timer = 0;
+      clearInterval(noteTimer); noteTimer = 0;
+      playing = false;
+      var tau = fadeSec || 0.25;
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
-      musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+      musicBus.gain.setTargetAtTime(0, ctx.currentTime, tau);
       var old = beds; beds = [];
-      setTimeout(function () { old.forEach(function (n) { try { n.stop(); } catch (e) {} }); }, 1500);
+      setTimeout(function () { old.forEach(function (n) { try { n.stop(); } catch (e) {} }); }, Math.round(tau * 4500));
+      updatePlayUI();
     }
     function sync() {
-      if (!ctx) return;
+      if (!ctx) { updatePlayUI(); return; }
       if (prefs.music && !document.hidden) startMusic(); else stopMusic();
     }
 
     function unlock() {
       if (!init()) return;
-      if (ctx.state === "suspended") ctx.resume();
-      sync();
+      if (ctx.state === "suspended") {
+        ctx.resume().then(function () { sync(); updatePlayUI(); });
+      } else {
+        sync();
+      }
     }
     window.addEventListener("pointerdown", unlock, { passive: true });
     window.addEventListener("keydown", unlock);
     document.addEventListener("visibilitychange", sync);
 
-    var FX = {
-      pat: [[84, 0], [88, 0.09]],
-      done: [[72, 0], [76, 0.08], [79, 0.16], [84, 0.26]],
-      allDone: [[72, 0], [76, 0.1], [79, 0.2], [84, 0.3], [88, 0.42], [91, 0.56]],
-      add: [[79, 0], [84, 0.1]],
-      drop: [[67, 0]],
-      remove: [[76, 0], [72, 0.12]],
-      tap: [[81, 0]],
-      undo: [[77, 0], [74, 0.12]]
-    };
+    // ---- Cute distinctive SFX ----
+    function glide(f0, f1, t, vol, dur, type) {
+      var g = env(sfxBus, t, vol, 0.008, dur);
+      var o = ctx.createOscillator(); o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.72);
+      o.connect(g); o.start(t); o.stop(t + dur + 0.04);
+    }
     function sfx(name) {
       if (!prefs.sfx || !ctx || ctx.state !== "running") return;
       var t = ctx.currentTime + 0.01;
-      (FX[name] || FX.tap).forEach(function (n) { bell(n[0], t + n[1], 0.2, 1.1, sfxBus); });
+      if (name === "pat") {
+        // Soft squishy rising chirp
+        glide(520, 790, t, 0.16, 0.16, "sine");
+        bell(88, t + 0.06, 0.09, 0.55, sfxBus, 0);
+      } else if (name === "done") {
+        // Cheerful warm chime triad
+        [[72, 0], [76, 0.075], [79, 0.15], [84, 0.24]].forEach(function (n, i) {
+          bell(n[0], t + n[1], 0.18, 0.95, sfxBus, (i - 1.5) * 0.18);
+        });
+      } else if (name === "allDone") {
+        // Sparkling celebration arpeggio
+        [[72, 0], [76, 0.08], [79, 0.16], [84, 0.25], [88, 0.36], [91, 0.48]].forEach(function (n, i) {
+          bell(n[0], t + n[1], 0.2, 1.2, sfxBus, (i - 2.5) * 0.16);
+        });
+      } else if (name === "add") {
+        glide(620, 880, t, 0.13, 0.12, "triangle");
+        bell(84, t + 0.07, 0.14, 0.7, sfxBus, 0.1);
+      } else if (name === "drop") {
+        // Gentle wooden tap
+        glide(260, 155, t, 0.2, 0.09, "triangle");
+      } else if (name === "remove") {
+        // Soft descending bubble pop
+        glide(540, 310, t, 0.15, 0.15, "sine");
+      } else if (name === "undo") {
+        bell(77, t, 0.14, 0.65, sfxBus, -0.1);
+        bell(74, t + 0.1, 0.14, 0.75, sfxBus, 0.1);
+      } else {
+        bell(81, t, 0.14, 0.5, sfxBus, 0);
+      }
     }
 
+    var volSlider = $("#volMusic");
+    var styleBtns = document.querySelectorAll(".style-pill");
     function renderButtons() {
-      var m = $("#btnMusic"), f = $("#btnSfx"), st = $("#btnStyle");
+      var m = $("#btnMusic"), f = $("#btnSfx");
       m.setAttribute("aria-pressed", prefs.music ? "true" : "false");
-      m.title = prefs.music ? "背景音樂：開（點一下靜音）" : "背景音樂：關（點一下播放）";
       f.setAttribute("aria-pressed", prefs.sfx ? "true" : "false");
       f.title = prefs.sfx ? "音效：開（點一下靜音）" : "音效：關（點一下開啟）";
-      st.textContent = "曲風：" + STYLES[prefs.style];
-      st.title = "音樂風格：" + STYLES[prefs.style] + "（點一下換）";
+      volSlider.value = Math.round(prefs.vol * 100);
+      styleBtns.forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-style") === prefs.style ? "true" : "false");
+      });
+      StageFX.setWeather(prefs.style);
+      updatePlayUI();
     }
     $("#btnMusic").addEventListener("click", function () {
       prefs.music = !prefs.music; savePrefs(); renderButtons(); unlock(); sync();
@@ -850,10 +1277,31 @@ button { cursor: pointer; }
     $("#btnSfx").addEventListener("click", function () {
       prefs.sfx = !prefs.sfx; savePrefs(); renderButtons(); unlock(); sfx("tap");
     });
-    $("#btnStyle").addEventListener("click", function () {
-      prefs.style = ORDER[(ORDER.indexOf(prefs.style) + 1) % ORDER.length];
-      prefs.music = true; savePrefs(); renderButtons();
-      unlock(); stopMusic(); setTimeout(sync, 400);
+    volSlider.addEventListener("input", function () {
+      prefs.vol = Math.max(0, Math.min(1, (+volSlider.value || 0) / 100));
+      savePrefs();
+      if (ctx && playing && prefs.music) {
+        musicBus.gain.setTargetAtTime(targetGain(), ctx.currentTime, 0.06);
+      }
+    });
+    styleBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var next = b.getAttribute("data-style");
+        if (!STYLES[next]) return;
+        var changed = prefs.style !== next;
+        prefs.style = next;
+        prefs.music = true;
+        savePrefs();
+        renderButtons();
+        unlock();
+        if (changed) {
+          clearTimeout(switchTimer);
+          stopMusic(0.12);
+          switchTimer = setTimeout(sync, 200);
+        } else {
+          sync();
+        }
+      });
     });
     renderButtons();
     if (!AC) { $("#soundCtl").hidden = true; }
@@ -912,22 +1360,6 @@ button { cursor: pointer; }
       setTimeout(function (el) { el.remove(); }.bind(null, s), 1150);
     }
   }
-
-  // Snowflakes
-  (function () {
-    var box = $("#flakes");
-    for (var i = 0; i < 18; i++) {
-      var f = document.createElement("span");
-      f.className = "flake";
-      var size = 3 + Math.random() * 5;
-      f.style.width = f.style.height = size + "px";
-      f.style.left = (Math.random() * 100) + "%";
-      f.style.animationDuration = (7 + Math.random() * 8) + "s";
-      f.style.animationDelay = (-Math.random() * 14) + "s";
-      f.style.setProperty("--drift", ((Math.random() - .5) * 60).toFixed(0) + "px");
-      box.appendChild(f);
-    }
-  })();
 
   // ---------- Rendering ----------
   var listEl = $("#list");
@@ -1042,6 +1474,7 @@ button { cursor: pointer; }
       Sound.sfx(allDone ? "allDone" : "done");
       both(function (w) { act(w, "jump", 720); emote(w, "happy", 1600); });
       if (allDone) {
+        both(function (w) { act(w, "cuddle", 2800); });
         say("white", pick(LINES.allDone), 3400, "happy");
         setTimeout(function () { say("brown", "耶！！", 2600, "happy"); }, 400);
         burst(bears.white.el, ["♥", "★", "✦"], 12); burst(bears.brown.el, ["♥", "★", "✦"], 12);
