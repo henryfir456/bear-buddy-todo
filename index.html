@@ -648,7 +648,7 @@ button { cursor: pointer; }
 
   // ---------- Soothing sound (all generated live with Web Audio; no audio files) ----------
   // Styles modelled on the relaxing music people play while studying:
-  //   lofi     – mellow electric piano, jazzy 9th chords, soft swung beat, vinyl crackle
+  //   lofi     – mellow electric piano, jazzy 9th chords, soft swung beat (no crackle or hi-hats)
   //   rain     – gentle rain ambience with slow, sparse piano chords
   //   musicbox – light music-box melody over warm pads
   var Sound = (function () {
@@ -773,8 +773,7 @@ button { cursor: pointer; }
         if (e === 5 && Math.random() < 0.5) epiano(ch.notes[2], t, 0.035, beatLen * 1.5);
         if (e === 5) bass(ch.root + 7, t, 0.1, beatLen);
         if (e === 0 || (e === 5 && Math.random() < 0.6)) kick(t, 0.32);
-        if (e === 2 || e === 6) noiseHit(t, 0.06, "bandpass", 1900, 0.16);
-        if (e % 2 === 0 || Math.random() < 0.4) noiseHit(t, 0.018, "highpass", 7000, 0.05);
+        if (e === 2 || e === 6) noiseHit(t, 0.025, "lowpass", 900, 0.12);   // soft, dull brush
         if (bar % 2 === 1 && Math.random() < 0.28) epiano(melody(), t, 0.05, 1.4);
       } else if (prefs.style === "rain") {
         if (e === 0) ch.notes.forEach(function (m, i) { epiano(m, t + i * 0.09, 0.045, beatLen * 4.5); });
@@ -793,7 +792,6 @@ button { cursor: pointer; }
       if (!ctx || timer) return;
       step = 0; nextStep = ctx.currentTime + 0.15;
       musicTone.frequency.value = prefs.style === "musicbox" ? 5200 : 2200;
-      if (prefs.style === "lofi") startBed("vinyl");
       if (prefs.style === "rain") startBed("rain");
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
       musicBus.gain.setTargetAtTime(0.9, ctx.currentTime, 1.2);
