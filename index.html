@@ -271,6 +271,10 @@ button { cursor: pointer; }
 .chip.overdue { background: var(--berry-soft); color: var(--berry); font-weight: 700; }
 .chip.done { background: var(--mint-soft); color: var(--mint); }
 .chip.add { border: 1.5px dashed var(--line); background: none; }
+.chip.pri.high { background: var(--honey); color: #3b2414; font-weight: 700; }
+.chip.pri.low { background: var(--surface-2); color: var(--ink); border: 1.5px solid var(--line); }
+.chip.pri.none { background: none; border: 1.5px dashed var(--line); opacity: .7; }
+.item.pri-high { border-left: 5px solid var(--honey); }
 .chip.sample { background: none; border: 1.5px solid var(--line); font-size: .72rem; }
 .due-edit { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
 .del {
@@ -326,6 +330,12 @@ button { cursor: pointer; }
         <button class="btn ghost tiny" type="button" data-quick="today">今晚</button>
         <button class="btn ghost tiny" type="button" data-quick="tomorrow">明天</button>
         <button class="btn ghost tiny" type="button" data-quick="week">一週後</button>
+        <label class="sr-only" for="newPri">優先程度</label>
+        <select class="field small" id="newPri" style="flex:0 1 120px">
+          <option value="">不設優先</option>
+          <option value="high">最重要</option>
+          <option value="low">其次</option>
+        </select>
       </div>
     </form>
 
@@ -336,7 +346,7 @@ button { cursor: pointer; }
         <button class="tab" type="button" data-filter="done" aria-pressed="false">已完成<span class="n" id="nDone"></span></button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap">
-        <button class="btn ghost tiny" type="button" id="sortDue">依截止時間排序</button>
+        <button class="btn ghost tiny" type="button" id="sortDue">依重要性與截止排序</button>
         <button class="btn ghost tiny" type="button" id="clearDone">清除已完成</button>
       </div>
     </div>
@@ -376,21 +386,26 @@ button { cursor: pointer; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function hm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
 
-  function sampleTasks() {
-    var now = new Date();
-    var t1 = new Date(now.getTime() + 3 * 3600e3);
-    var t2 = new Date(now.getTime() + 2 * 86400e3); t2.setHours(18, 0, 0, 0);
-    var t3 = new Date(now.getTime() - 2 * 3600e3);
-    return [
-      { id: uid(), title: "幫小白買一罐蜂蜜", date: ymd(t1), time: hm(t1), done: false, sample: true },
-      { id: uid(), title: "整理書桌", date: ymd(t2), time: "18:00", done: false, sample: true },
-      { id: uid(), title: "回覆朋友的訊息", date: ymd(t3), time: hm(t3), done: false, sample: true },
-      { id: uid(), title: "喝一杯水", date: "", time: "", done: true, doneAt: Date.now(), sample: true }
-    ];
+  // Henry's own list (added once; replaces the old example tasks)
+  var SEED = [
+    ["寄出投稿", "high"], ["累積文獻回顧閱讀量", "high"], ["修改資格考ppt", "high"],
+    ["找明年的職缺", "low"], ["辦護照", "low"]
+  ];
+  function migrate(st) {
+    if (st.seed2) return false;
+    st.tasks = (st.tasks || []).filter(function (t) { return !t.sample; });
+    var have = {}; st.tasks.forEach(function (t) { have[t.title] = true; });
+    var add = SEED.filter(function (x) { return !have[x[0]]; }).map(function (x) {
+      return { id: uid(), title: x[0], pri: x[1], date: "", time: "", done: false, createdAt: Date.now() };
+    });
+    st.tasks = add.concat(st.tasks);
+    st.seed2 = true;
+    return true;
   }
 
-  var state = load() || { tasks: sampleTasks(), pats: 0, doneLog: {} };
+  var state = load() || { tasks: [], pats: 0, doneLog: {} };
   state.tasks = state.tasks || []; state.pats = state.pats || 0; state.doneLog = state.doneLog || {};
+  if (migrate(state)) saveLocal();
   var filter = "all";
   var editingDue = null;
 
@@ -502,7 +517,7 @@ button { cursor: pointer; }
     soon: ["有一件快到期了喔", "時間快到了，衝呀！"],
     allDone: ["全部完成！一起去野餐吧！", "清單清空！今天辛苦了"],
     wake: ["嗯…？我醒著啦！", "啊，睡著了…"],
-    sort: ["照截止時間排好了", "最急的放最上面囉"],
+    sort: ["重要的排前面，再看截止時間", "最重要的放最上面囉"],
     empty: ["清單空空的，要加點什麼嗎？"],
     idleHappy: ["嘿嘿～", "陪著你好開心", "今天也很棒喔！", "啦啦啦～"],
     idleAngryBusy: ["哼！還在滑手機嗎？", "快點做事啦！", "不准偷懶！"],
@@ -679,6 +694,10 @@ button { cursor: pointer; }
   var ICON_CLOCK = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.5V8l2.5 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   var ICON_DEL = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
+  function priChip(t) {
+    var label = t.pri === "high" ? "最重要" : t.pri === "low" ? "其次" : "設定優先";
+    return '<button class="chip pri ' + (t.pri || "none") + '" type="button" data-act="pri" aria-label="優先程度：' + label + '，點一下切換">' + label + '</button>';
+  }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function visible() {
@@ -697,7 +716,7 @@ button { cursor: pointer; }
     } else {
       listEl.innerHTML = items.map(function (t) {
         var info = dueInfo(t);
-        var cls = "item" + (t.done ? " done" : "") + (info && info.cls === "overdue" ? " overdue" : "");
+        var cls = "item" + (t.pri === "high" && !t.done ? " pri-high" : "") + (t.done ? " done" : "") + (info && info.cls === "overdue" ? " overdue" : "");
         var dueHtml;
         if (editingDue === t.id) {
           dueHtml = '<div class="due-edit">' +
@@ -707,10 +726,10 @@ button { cursor: pointer; }
             '<button class="btn ghost tiny" type="button" data-act="due-clear">移除截止</button></div>';
         } else if (info) {
           dueHtml = '<div class="meta"><button class="chip ' + info.cls + '" type="button" data-act="due" aria-label="修改截止時間">' + ICON_CLOCK + esc(info.text) + '</button>' +
-            (t.sample ? '<span class="chip sample">範例</span>' : '') + '</div>';
+            priChip(t) + '</div>';
         } else {
           dueHtml = '<div class="meta"><button class="chip add" type="button" data-act="due">' + ICON_CLOCK + '加上截止時間</button>' +
-            (t.sample ? '<span class="chip sample">範例</span>' : '') + '</div>';
+            priChip(t) + '</div>';
         }
         return '<li class="' + cls + '" data-id="' + t.id + '">' +
           '<button class="handle" type="button" aria-label="拖曳排序：' + esc(t.title) + '" data-act="handle">' + ICON_HANDLE + '</button>' +
@@ -745,9 +764,9 @@ button { cursor: pointer; }
     if (!title) { say("white", "先寫下要做什麼喔", 2200, "angry"); $("#newTitle").focus(); return; }
     var date = $("#newDate").value, time = $("#newTime").value;
     if (time && !date) date = ymd(new Date());
-    state.tasks.unshift({ id: uid(), title: title, date: date, time: time, done: false, createdAt: Date.now() });
+    state.tasks.unshift({ id: uid(), title: title, pri: $("#newPri").value, date: date, time: time, done: false, createdAt: Date.now() });
     save();
-    $("#newTitle").value = ""; $("#newDate").value = ""; $("#newTime").value = "";
+    $("#newTitle").value = ""; $("#newDate").value = ""; $("#newTime").value = ""; $("#newPri").value = "";
     if (filter === "done") setFilter("all"); else render();
     act("brown", "wave", 900);
     say("brown", pick(date ? LINES.addDue : LINES.add), 2400, "happy");
@@ -805,6 +824,8 @@ button { cursor: pointer; }
   $("#sortDue").addEventListener("click", function () {
     state.tasks.sort(function (a, b) {
       if (a.done !== b.done) return a.done ? 1 : -1;
+      var rank = { high: 0, low: 1 }, ra = a.pri in rank ? rank[a.pri] : 2, rb = b.pri in rank ? rank[b.pri] : 2;
+      if (ra !== rb) return ra - rb;
       var da = dueOf(a), db = dueOf(b);
       if (!da && !db) return 0; if (!da) return 1; if (!db) return -1;
       return da - db;
@@ -865,6 +886,11 @@ button { cursor: pointer; }
       else say("white", pick(LINES.delHappy), 2200, "happy");
     }
     else if (a === "rename") startRename(li, t);
+    else if (a === "pri") {
+      t.pri = t.pri === "high" ? "low" : t.pri === "low" ? "" : "high";
+      save(); render();
+      if (t.pri === "high") say("brown", "最重要的事，先做它！", 2200, "angry");
+    }
     else if (a === "due") { editingDue = t.id; render(); var d = listEl.querySelector("[data-edit-date]"); if (d) d.focus(); }
     else if (a === "due-save") {
       var dv = li.querySelector("[data-edit-date]").value, tv = li.querySelector("[data-edit-time]").value;
@@ -987,7 +1013,7 @@ button { cursor: pointer; }
     };
     function body() {
       lastSent = Date.now();
-      return { tasks: state.tasks, pats: state.pats, doneLog: state.doneLog, lastVisit: state.lastVisit || 0, savedAt: lastSent, tab: TAB, v: 1 };
+      return { seed2: !!state.seed2, tasks: state.tasks, pats: state.pats, doneLog: state.doneLog, lastVisit: state.lastVisit || 0, savedAt: lastSent, tab: TAB, v: 1 };
     }
     function flush() {
       timer = 0;
@@ -1008,6 +1034,8 @@ button { cursor: pointer; }
       state.pats = Math.max(state.pats || 0, +d.pats || 0);
       state.doneLog = d.doneLog || {};
       state.lastVisit = Math.max(state.lastVisit || 0, +d.lastVisit || 0);
+      state.seed2 = !!d.seed2;
+      if (migrate(state)) setTimeout(save, 0);
       saveLocal();
       if (!editingDue && !drag && !listEl.querySelector(".title-input")) render(); else renderStats();
     }
