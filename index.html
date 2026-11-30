@@ -93,7 +93,7 @@ button { cursor: pointer; }
   font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin: 0;
   letter-spacing: .02em; text-wrap: balance;
 }
-.sound-ctl { position: absolute; top: 14px; right: 14px; z-index: 3; display: flex; gap: 6px; }
+.sound-ctl { position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .snd {
   display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 99px;
   padding: 5px 10px 5px 8px; font-size: .78rem; font-weight: 600;
@@ -103,8 +103,7 @@ button { cursor: pointer; }
 .snd[aria-pressed="false"] { color: var(--ink-soft); opacity: .75; }
 .snd[aria-pressed="false"] .on { display: none; }
 .snd[aria-pressed="false"] .off { display: inline; }
-.stage h1 { padding-right: 150px; }
-@media (max-width: 420px) { .snd span { display: none; } .stage h1 { padding-right: 84px; } }
+.snd.style { padding: 5px 10px; min-width: 56px; justify-content: center; }
 .stage .sub { margin: 2px 0 0; color: var(--ink-soft); font-size: .9rem; }
 .flakes { position: absolute; inset: 0; pointer-events: none; }
 .flake {
@@ -117,7 +116,7 @@ button { cursor: pointer; }
 .bears {
   position: relative; flex: 1;
   display: flex; justify-content: center; align-items: flex-end; gap: 4px;
-  padding-top: 70px;
+  padding-top: 56px;
 }
 .hill {
   position: absolute; left: -10%; right: -10%; bottom: -40px; height: 110px;
@@ -311,20 +310,21 @@ button { cursor: pointer; }
 <div class="app">
   <section class="stage" aria-label="熊貓小白與小棕熊">
     <div class="flakes" id="flakes" aria-hidden="true"></div>
+    <h1>熊熊代辦清單</h1>
+    <p class="sub" id="subline">小白和小棕會陪你把事情一件件做完</p>
     <div class="sound-ctl" id="soundCtl" role="group" aria-label="聲音">
       <button class="snd" id="btnMusic" type="button" aria-pressed="true" aria-label="背景音樂">
         <svg class="on" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/></svg>
         <svg class="off" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/><path d="M2 2l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         <span>音樂</span>
       </button>
+      <button class="snd style" id="btnStyle" type="button" aria-label="音樂風格">Lo-fi</button>
       <button class="snd" id="btnSfx" type="button" aria-pressed="true" aria-label="音效">
         <svg class="on" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5q2 2.5 0 5M15.5 5q4 5 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <svg class="off" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5l5 5M18 7.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span>音效</span>
       </button>
     </div>
-    <h1>熊熊代辦清單</h1>
-    <p class="sub" id="subline">小白和小棕會陪你把事情一件件做完</p>
     <div class="bears">
       <div class="hill" aria-hidden="true"></div>
       <button class="bear white" id="bearWhite" type="button" aria-label="熊貓小白，點一下摸摸頭">
@@ -478,13 +478,15 @@ button { cursor: pointer; }
       '<ellipse cx="63" cy="170" rx="13" ry="8" fill="' + limb + '" ' + sw + '/>' +
       '<ellipse cx="97" cy="170" rx="13" ry="8" fill="' + limb + '" ' + sw + '/>' +
       // body
-      '<path d="M46 132 Q42 168 64 170 L96 170 Q118 168 114 132 Z" fill="' + fur + '" ' + sw + '/>' +
+      // body starts high so it tucks under the head: one continuous neck
+      '<path d="M52 110 C40 128 38 168 64 170 L96 170 C122 168 120 128 108 110 Z" fill="' + fur + '" ' + sw + '/>' +
       '<ellipse cx="80" cy="152" rx="16" ry="12" fill="' + (white ? "#ffffff" : "#d8a983") + '"' + (white ? ' stroke="#efe6e2" stroke-width="1.5"' : '') + '/>' +
       // arms
       '<ellipse cx="47" cy="145" rx="8" ry="12" transform="rotate(22 47 145)" fill="' + limb + '" ' + sw + '/>' +
       '<g class="arm-r"><ellipse cx="113" cy="145" rx="8" ry="12" transform="rotate(-22 113 145)" fill="' + limb + '" ' + sw + '/></g>' +
-      // scarf tail
-      '<path d="' + (white ? "M100 124 q10 6 8 26 l-10 -2 q0 -14 -6 -20 z" : "M60 124 q-10 6 -8 26 l10 -2 q0 -14 6 -20 z") + '" fill="' + scarf + '" ' + sw + '/>' +
+      // scarf wraps the neck, drawn under the head
+      '<path d="M44 116 Q80 138 116 116 L117 127 Q80 150 43 127 Z" fill="' + scarf + '" ' + sw + '/>' +
+      '<path d="' + (white ? "M98 132 q10 4 9 22 l-10 -1 q0 -12 -5 -18 z" : "M62 132 q-10 4 -9 22 l10 -1 q0 -12 5 -18 z") + '" fill="' + scarf + '" ' + sw + '/>' +
       // head
       '<g class="head">' +
         '<circle cx="34" cy="38" r="14" fill="' + limb + '" ' + sw + '/>' +
@@ -492,7 +494,6 @@ button { cursor: pointer; }
         '<circle cx="35" cy="39" r="7" fill="' + inner + '"/>' +
         '<circle cx="125" cy="39" r="7" fill="' + inner + '"/>' +
         '<path d="M80 26 C128 26 140 58 138 86 C136 114 112 128 80 128 C48 128 24 114 22 86 C20 58 32 26 80 26 Z" fill="' + fur + '" ' + sw + '/>' +
-        '<path d="' + (white ? "M44 124 Q80 140 116 124 L114 132 Q80 146 46 132 Z" : "M44 124 Q80 140 116 124 L114 132 Q80 146 46 132 Z") + '" fill="' + scarf + '" ' + sw + '/>' +
         '<ellipse class="cheek" cx="42" cy="96" rx="11" ry="7" fill="' + cheek + '" opacity=".85"/>' +
         '<ellipse class="cheek" cx="118" cy="96" rx="11" ry="7" fill="' + cheek + '" opacity=".85"/>' +
         // eyes
@@ -645,96 +646,172 @@ button { cursor: pointer; }
     });
   }
 
-  // ---------- Soothing sound: generated music box + soft pads, gentle effects ----------
+  // ---------- Soothing sound (all generated live with Web Audio; no audio files) ----------
+  // Styles modelled on the relaxing music people play while studying:
+  //   lofi     – mellow electric piano, jazzy 9th chords, soft swung beat, vinyl crackle
+  //   rain     – gentle rain ambience with slow, sparse piano chords
+  //   musicbox – light music-box melody over warm pads
   var Sound = (function () {
     var PREF = "bear-buddy-todo:sound";
-    var prefs = { music: true, sfx: true };
+    var prefs = { music: true, sfx: true, style: "lofi" };
     try { var raw = localStorage.getItem(PREF); if (raw) prefs = Object.assign(prefs, JSON.parse(raw)); } catch (e) {}
     function savePrefs() { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch (e) {} }
+    var STYLES = { lofi: "Lo-fi", rain: "雨聲", musicbox: "音樂盒" };
+    var ORDER = ["lofi", "rain", "musicbox"];
+    if (!STYLES[prefs.style]) prefs.style = "lofi";
 
     var AC = window.AudioContext || window.webkitAudioContext;
-    var ctx = null, master, musicBus, sfxBus, verb, timer = 0, nextBeat = 0, beat = 0;
+    var ctx = null, master, musicBus, musicTone, sfxBus, verb, noiseBuf, timer = 0, nextStep = 0, step = 0, beds = [];
     function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
     function impulse(sec) {
       var len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(2, len, ctx.sampleRate);
       for (var c = 0; c < 2; c++) {
         var d = buf.getChannelData(c);
-        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
       }
       return buf;
     }
     function init() {
       if (ctx || !AC) return !!ctx;
       try { ctx = new AC(); } catch (e) { return false; }
-      master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
-      verb = ctx.createConvolver(); verb.buffer = impulse(3.2);
-      var wet = ctx.createGain(); wet.gain.value = 0.45; verb.connect(wet); wet.connect(master);
+      master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
+      verb = ctx.createConvolver(); verb.buffer = impulse(3);
+      var wet = ctx.createGain(); wet.gain.value = 0.35; verb.connect(wet); wet.connect(master);
+      musicTone = ctx.createBiquadFilter(); musicTone.type = "lowpass"; musicTone.frequency.value = 2400; musicTone.Q.value = 0.4;
       musicBus = ctx.createGain(); musicBus.gain.value = 0;
-      musicBus.connect(master); musicBus.connect(verb);
-      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.5;
-      sfxBus.connect(master); sfxBus.connect(verb);
+      musicTone.connect(musicBus); musicBus.connect(master); musicBus.connect(verb);
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.5; sfxBus.connect(master); sfxBus.connect(verb);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      var nd = noiseBuf.getChannelData(0); for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
       return true;
     }
 
-    // one soft note: sine body + quiet overtone, gentle envelope
-    function note(bus, midi, t, dur, vol, attack, bright) {
-      var f = mtof(midi);
+    // ---- instruments ----
+    function env(dest, t, vol, attack, dur) {
       var g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + (attack || 0.01));
+      g.gain.exponentialRampToValueAtTime(vol, t + attack);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      g.connect(bus);
-      var o1 = ctx.createOscillator(); o1.type = "sine"; o1.frequency.value = f; o1.connect(g);
-      o1.start(t); o1.stop(t + dur + 0.05);
-      if (bright) {
-        var g2 = ctx.createGain(); g2.gain.value = bright; g2.connect(g);
-        var o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = f * 3.01; o2.connect(g2);
-        o2.start(t); o2.stop(t + dur + 0.05);
+      g.connect(dest); return g;
+    }
+    function osc(type, f, dest, t, dur, detune) {
+      var o = ctx.createOscillator(); o.type = type; o.frequency.value = f; if (detune) o.detune.value = detune;
+      o.connect(dest); o.start(t); o.stop(t + dur + 0.05); return o;
+    }
+    // electric-piano-ish: two slightly detuned sines + soft bell overtone
+    function epiano(m, t, vol, dur) {
+      var f = mtof(m), g = env(musicTone, t, vol, 0.012, dur);
+      osc("sine", f, g, t, dur, -4); osc("sine", f, g, t, dur, 4);
+      var g2 = env(g, t, 0.18, 0.005, Math.min(dur, 0.9)); osc("sine", f * 2, g2, t, dur);
+    }
+    function bell(m, t, vol, dur, bus) {
+      var f = mtof(m), g = env(bus || musicTone, t, vol, 0.006, dur);
+      osc("sine", f, g, t, dur);
+      var g2 = env(g, t, 0.14, 0.004, dur * 0.5); osc("sine", f * 3.01, g2, t, dur);
+    }
+    function pad(m, t, vol, dur) {
+      var g = env(musicTone, t, vol, Math.min(1.4, dur / 3), dur);
+      osc("triangle", mtof(m), g, t, dur, -6); osc("sine", mtof(m), g, t, dur, 6);
+    }
+    function bass(m, t, vol, dur) { var g = env(musicTone, t, vol, 0.02, dur); osc("sine", mtof(m), g, t, dur); }
+    function kick(t, vol) {
+      var g = env(musicBus, t, vol, 0.004, 0.35), o = ctx.createOscillator();
+      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.2);
+      o.connect(g); o.start(t); o.stop(t + 0.4);
+    }
+    function noiseHit(t, vol, type, freq, dur) {
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 0.8;
+      var g = env(musicBus, t, vol, 0.003, dur);
+      src.connect(f); f.connect(g); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
+    }
+    // looping background textures (vinyl crackle, rain)
+    function startBed(kind) {
+      var src = ctx.createBufferSource(), g = ctx.createGain();
+      if (kind === "vinyl") {
+        var b = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = b.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.02 + (Math.random() < 0.0006 ? (Math.random() - 0.5) * 0.9 : 0);
+        src.buffer = b; var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900;
+        src.connect(hp); hp.connect(g); g.gain.value = 0.22;
+      } else {
+        src.buffer = noiseBuf;
+        var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400;
+        var hp2 = ctx.createBiquadFilter(); hp2.type = "highpass"; hp2.frequency.value = 250;
+        src.connect(lp); lp.connect(hp2); hp2.connect(g); g.gain.value = 0.16;
+        var lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.04;
+        lfo.connect(lg); lg.connect(g.gain); lfo.start(); beds.push(lfo);
+      }
+      src.loop = true; g.connect(musicBus); src.start(); beds.push(src);
+    }
+    function stopBeds() { beds.forEach(function (n) { try { n.stop(); } catch (e) {} }); beds = []; }
+
+    // ---- composition ----
+    // ii–V–I–vi in C with 9ths/13ths, the classic mellow lo-fi colour
+    var CHORDS = [
+      { root: 38, notes: [53, 57, 60, 64] },   // Dm9
+      { root: 43, notes: [53, 59, 64, 69] },   // G13
+      { root: 36, notes: [52, 55, 59, 62] },   // Cmaj9
+      { root: 45, notes: [55, 60, 64, 71] }    // Am9
+    ];
+    var PENTA = [69, 72, 74, 76, 79, 81, 84];
+    var lastMel = 76;
+    function melody(t, vol, len) {
+      var i = PENTA.indexOf(lastMel); if (i < 0) i = 3;
+      i = Math.max(0, Math.min(PENTA.length - 1, i + Math.round((Math.random() - 0.5) * 3)));
+      lastMel = PENTA[i];
+      return lastMel;
+    }
+    var TEMPO = { lofi: 74, rain: 60, musicbox: 66 };
+    function stepDur() { return 60 / TEMPO[prefs.style] / 2; }   // 8th notes
+
+    function playStep(t, s) {
+      var e = s % 8, bar = Math.floor(s / 8), ch = CHORDS[bar % 4], beatLen = stepDur() * 2;
+      var swing = (e % 2 === 1) ? stepDur() * 0.18 : 0; t += swing;
+      if (prefs.style === "lofi") {
+        if (e === 0) { ch.notes.forEach(function (m, i) { epiano(m, t + i * 0.012, 0.055, beatLen * 3.6); }); bass(ch.root, t, 0.16, beatLen * 1.6); }
+        if (e === 5 && Math.random() < 0.5) epiano(ch.notes[2], t, 0.035, beatLen * 1.5);
+        if (e === 5) bass(ch.root + 7, t, 0.1, beatLen);
+        if (e === 0 || (e === 5 && Math.random() < 0.6)) kick(t, 0.32);
+        if (e === 2 || e === 6) noiseHit(t, 0.06, "bandpass", 1900, 0.16);
+        if (e % 2 === 0 || Math.random() < 0.4) noiseHit(t, 0.018, "highpass", 7000, 0.05);
+        if (bar % 2 === 1 && Math.random() < 0.28) epiano(melody(), t, 0.05, 1.4);
+      } else if (prefs.style === "rain") {
+        if (e === 0) ch.notes.forEach(function (m, i) { epiano(m, t + i * 0.09, 0.045, beatLen * 4.5); });
+        if (e === 0) bass(ch.root + 12, t, 0.07, beatLen * 3);
+        if ((e === 3 || e === 6) && Math.random() < 0.35) epiano(melody(), t, 0.04, 2.2);
+      } else {
+        if (e === 0) ch.notes.forEach(function (m) { pad(m, t, 0.03, beatLen * 4.3); });
+        if (e === 0) bass(ch.root + 12, t, 0.06, beatLen * 3);
+        if (e % 2 === 0 ? Math.random() < 0.7 : Math.random() < 0.25) bell(melody() + 12, t, 0.06, 2);
       }
     }
-
-    // Gentle progression in F major: Fmaj7, Dm7, Bbmaj7, C6 (4 beats each, 66 bpm)
-    var CHORDS = [[53, 57, 60, 64], [50, 57, 60, 65], [46, 53, 57, 62], [48, 55, 57, 64]];
-    var SCALE = [72, 74, 77, 79, 81, 84, 86];   // F major pentatonic, music-box register
-    var BEAT = 60 / 66;
-    var last = 77;
     function schedule() {
-      while (nextBeat < ctx.currentTime + 0.6) {
-        var bar = Math.floor(beat / 4) % CHORDS.length, chord = CHORDS[bar];
-        if (beat % 4 === 0) {
-          chord.forEach(function (m, i) { note(musicBus, m, nextBeat + i * 0.04, BEAT * 4.6, 0.05, 1.2, 0); });
-          note(musicBus, chord[0] - 12, nextBeat, BEAT * 4.2, 0.06, 0.6, 0);
-        }
-        if (Math.random() < (beat % 2 === 0 ? 0.75 : 0.35)) {
-          var i = SCALE.indexOf(last); if (i < 0) i = 2;
-          i = Math.max(0, Math.min(SCALE.length - 1, i + Math.round((Math.random() - 0.5) * 3)));
-          last = SCALE[i];
-          var off = Math.random() < 0.3 ? BEAT / 2 : 0;
-          note(musicBus, last, nextBeat + off, 2.2, 0.07, 0.008, 0.12);
-        }
-        nextBeat += BEAT; beat++;
-      }
+      while (nextStep < ctx.currentTime + 0.5) { playStep(nextStep, step); nextStep += stepDur(); step++; }
     }
     function startMusic() {
       if (!ctx || timer) return;
-      nextBeat = ctx.currentTime + 0.1;
+      step = 0; nextStep = ctx.currentTime + 0.15;
+      musicTone.frequency.value = prefs.style === "musicbox" ? 5200 : 2200;
+      if (prefs.style === "lofi") startBed("vinyl");
+      if (prefs.style === "rain") startBed("rain");
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
       musicBus.gain.setTargetAtTime(0.9, ctx.currentTime, 1.2);
-      schedule(); timer = setInterval(schedule, 200);
+      schedule(); timer = setInterval(schedule, 150);
     }
     function stopMusic() {
       if (!ctx) return;
       clearInterval(timer); timer = 0;
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
-      musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
+      musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+      var old = beds; beds = [];
+      setTimeout(function () { old.forEach(function (n) { try { n.stop(); } catch (e) {} }); }, 1500);
     }
     function sync() {
       if (!ctx) return;
       if (prefs.music && !document.hidden) startMusic(); else stopMusic();
     }
 
-    // Unlock on the first tap or key press (browsers require a gesture)
     function unlock() {
       if (!init()) return;
       if (ctx.state === "suspended") ctx.resume();
@@ -757,21 +834,28 @@ button { cursor: pointer; }
     function sfx(name) {
       if (!prefs.sfx || !ctx || ctx.state !== "running") return;
       var t = ctx.currentTime + 0.01;
-      (FX[name] || FX.tap).forEach(function (n) { note(sfxBus, n[0], t + n[1], 1.1, 0.22, 0.006, 0.18); });
+      (FX[name] || FX.tap).forEach(function (n) { bell(n[0], t + n[1], 0.2, 1.1, sfxBus); });
     }
 
     function renderButtons() {
-      var m = $("#btnMusic"), f = $("#btnSfx");
+      var m = $("#btnMusic"), f = $("#btnSfx"), st = $("#btnStyle");
       m.setAttribute("aria-pressed", prefs.music ? "true" : "false");
       m.title = prefs.music ? "背景音樂：開（點一下靜音）" : "背景音樂：關（點一下播放）";
       f.setAttribute("aria-pressed", prefs.sfx ? "true" : "false");
       f.title = prefs.sfx ? "音效：開（點一下靜音）" : "音效：關（點一下開啟）";
+      st.textContent = "曲風：" + STYLES[prefs.style];
+      st.title = "音樂風格：" + STYLES[prefs.style] + "（點一下換）";
     }
     $("#btnMusic").addEventListener("click", function () {
       prefs.music = !prefs.music; savePrefs(); renderButtons(); unlock(); sync();
     });
     $("#btnSfx").addEventListener("click", function () {
       prefs.sfx = !prefs.sfx; savePrefs(); renderButtons(); unlock(); sfx("tap");
+    });
+    $("#btnStyle").addEventListener("click", function () {
+      prefs.style = ORDER[(ORDER.indexOf(prefs.style) + 1) % ORDER.length];
+      prefs.music = true; savePrefs(); renderButtons();
+      unlock(); stopMusic(); setTimeout(sync, 400);
     });
     renderButtons();
     if (!AC) { $("#soundCtl").hidden = true; }
