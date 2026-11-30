@@ -93,6 +93,18 @@ button { cursor: pointer; }
   font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin: 0;
   letter-spacing: .02em; text-wrap: balance;
 }
+.sound-ctl { position: absolute; top: 14px; right: 14px; z-index: 3; display: flex; gap: 6px; }
+.snd {
+  display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 99px;
+  padding: 5px 10px 5px 8px; font-size: .78rem; font-weight: 600;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+}
+.snd .off { display: none; }
+.snd[aria-pressed="false"] { color: var(--ink-soft); opacity: .75; }
+.snd[aria-pressed="false"] .on { display: none; }
+.snd[aria-pressed="false"] .off { display: inline; }
+.stage h1 { padding-right: 150px; }
+@media (max-width: 420px) { .snd span { display: none; } .stage h1 { padding-right: 84px; } }
 .stage .sub { margin: 2px 0 0; color: var(--ink-soft); font-size: .9rem; }
 .flakes { position: absolute; inset: 0; pointer-events: none; }
 .flake {
@@ -299,6 +311,18 @@ button { cursor: pointer; }
 <div class="app">
   <section class="stage" aria-label="熊貓小白與小棕熊">
     <div class="flakes" id="flakes" aria-hidden="true"></div>
+    <div class="sound-ctl" id="soundCtl" role="group" aria-label="聲音">
+      <button class="snd" id="btnMusic" type="button" aria-pressed="true" aria-label="背景音樂">
+        <svg class="on" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/></svg>
+        <svg class="off" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/><path d="M2 2l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span>音樂</span>
+      </button>
+      <button class="snd" id="btnSfx" type="button" aria-pressed="true" aria-label="音效">
+        <svg class="on" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5q2 2.5 0 5M15.5 5q4 5 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="off" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5l5 5M18 7.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>音效</span>
+      </button>
+    </div>
     <h1>熊熊代辦清單</h1>
     <p class="sub" id="subline">小白和小棕會陪你把事情一件件做完</p>
     <div class="bears">
@@ -501,41 +525,42 @@ button { cursor: pointer; }
   bears.white.el.insertAdjacentHTML("afterbegin", bearSVG("white"));
   bears.brown.el.insertAdjacentHTML("afterbegin", bearSVG("brown"));
 
+  // All lines stay warm and encouraging: no scolding words.
   var LINES = {
     patWhite: ["摸摸頭～好舒服", "嘿嘿，最喜歡你了", "今天也一起加油吧！", "再摸一下嘛", "我是熊貓小白，軟綿綿的"],
-    patBrown: ["我是小棕！要分你蜂蜜嗎？", "抱抱～", "你超棒的！", "嘿咻！我幫你盯著期限", "耶～被摸頭了"],
-    tsundere: ["哼，才不是因為喜歡你才給你摸的！", "哼！只能再摸一下喔", "不要隨便摸我的頭啦！"],
-    poked: ["不要一直戳我啦！", "哼！頭都被摸扁了！", "再戳我要生氣囉！"],
+    patBrown: ["我是小棕！要分你蜂蜜嗎？", "抱抱～", "你超棒的！", "我會陪你一起看著期限", "耶～被摸頭了"],
+    tsundere: ["哼哼～被摸到害羞了", "臉紅紅的…再一下下就好", "嘟嘴～其實很開心啦"],
+    poked: ["哇～好多摸摸，好癢喔！", "嘟嘴～頭要變圓圓了", "嘿嘿，今天被摸好多次"],
     done: ["完成啦！好厲害！", "又少一件了！", "耶～來擊掌！", "今天的你閃閃發亮", "效率滿分！"],
-    add: ["新任務，收到！", "記下來了，交給我們盯著", "好，我們一起完成它"],
-    addDue: ["有截止時間，我會幫你看好", "時間記住了！遲到我會生氣喔"],
-    undo: ["欸…不是做完了嗎？", "嗚…又回來了"],
-    delHappy: ["清掉了，清爽！", "這件不用做了，耶！"],
-    delSad: ["掰掰…有點捨不得", "嗚，它走了"],
+    add: ["新任務，收到！", "記下來了，我們陪你", "好，我們一起完成它"],
+    addDue: ["有截止時間，我會幫你記著", "時間記住了，慢慢來就好"],
+    undo: ["沒關係，慢慢來", "好，放回清單了，不急"],
+    delHappy: ["清掉了，清爽！", "這件不用做了，輕鬆一點"],
+    delSad: ["掰掰～謝謝它陪過你", "揮揮手，下一件會更順"],
     drag: ["排好囉！", "順序換好了～", "先做重要的，聰明！"],
-    overdueAngry: ["過期了啦！快去做！", "哼！說好的期限呢？", "還不快去處理那件！"],
-    overdueSad: ["嗚…有一件過期了", "趕不上了嗎…別放棄"],
-    soon: ["有一件快到期了喔", "時間快到了，衝呀！"],
+    overduePout: ["有一件過了時間，現在開始也很好喔", "嘟嘴～那件我們一起慢慢補上", "先從一小步開始就很棒"],
+    overdueSad: ["有點趕不上也沒關係，你已經很努力了", "抱抱你，我們一起把它完成"],
+    soon: ["有一件快到時間了，你可以的", "時間快到了，我們一起加油"],
     allDone: ["全部完成！一起去野餐吧！", "清單清空！今天辛苦了"],
-    wake: ["嗯…？我醒著啦！", "啊，睡著了…"],
+    wake: ["嗯…？我醒來了～", "打了個小盹，精神飽滿！"],
     sort: ["重要的排前面，再看截止時間", "最重要的放最上面囉"],
-    empty: ["清單空空的，要加點什麼嗎？"],
-    idleHappy: ["嘿嘿～", "陪著你好開心", "今天也很棒喔！", "啦啦啦～"],
-    idleAngryBusy: ["哼！還在滑手機嗎？", "快點做事啦！", "不准偷懶！"],
-    idleAngryFree: ["哼，都不理我！", "我也要被摸頭！"],
-    idleSad: ["嗚…肚子餓了", "好想吃蜂蜜…", "有點想睡又捨不得睡"],
-    longAway: ["你好久沒來了…我們好想你", "嗚嗚，終於等到你了"]
+    empty: ["清單空空的，好好休息一下吧"],
+    idleHappy: ["嘿嘿～", "陪著你好開心", "今天也很棒喔！", "啦啦啦～", "深呼吸，放輕鬆～"],
+    idlePoutBusy: ["嘟嘴～我也想幫忙！", "一起做一件小事好不好？", "我在旁邊幫你加油喔"],
+    idlePoutFree: ["嘟嘴～也來摸摸我嘛", "今天有空陪我玩嗎？"],
+    idleSoft: ["有點想睡，陪你一起休息一下", "好想吃蜂蜜～", "聽聽音樂，放鬆一下"],
+    longAway: ["好久不見，好想你～", "你回來了！我們一直在等你"]
   };
 
   // Greetings by time of day: [start hour, end hour, subtitle, white lines, brown lines]
   var PERIODS = [
-    { from: 5, to: 8, sub: "清晨好，從一件小事開始今天", white: [["早起的你好厲害！", "happy"], ["天才剛亮呢，伸個懶腰～", "happy"]], brown: [["清晨空氣好好，先做一件小事吧", "happy"], ["這麼早！我還想睡…", "sad"]] },
-    { from: 8, to: 11, sub: "早安，今天也一起加油", white: [["早安！今天也一起加油", "happy"], ["吃早餐了沒？", "happy"]], brown: [["先把最重要的做掉吧！", "happy"], ["不准賴床！快開工！", "angry"]] },
-    { from: 11, to: 13, sub: "午安，記得好好吃飯", white: [["午安～記得吃飯喔", "happy"], ["中午了，休息一下", "happy"]], brown: [["吃飽才有力氣做事！", "happy"], ["不吃飯的話我要生氣囉！", "angry"]] },
-    { from: 13, to: 17, sub: "午後也要打起精神", white: [["下午容易想睡，起來動一動", "happy"], ["喝杯水，再拚一下", "happy"]], brown: [["再撐一下，你可以的！", "happy"], ["哼！不准打瞌睡！", "angry"]] },
-    { from: 17, to: 19, sub: "傍晚了，今天辛苦了", white: [["傍晚了，今天辛苦了", "happy"], ["天快黑了，收個尾吧", "happy"]], brown: [["再完成一件就下班！", "happy"], ["今天的進度呢？快交出來！", "angry"]] },
-    { from: 19, to: 23, sub: "晚上好，放鬆一點也沒關係", white: [["晚上好，放鬆一點也沒關係", "happy"], ["睡前把明天的事排好吧", "happy"]], brown: [["今天做了好多事，好棒！", "happy"], ["還有事沒做完嗎…", "sad"]] },
-    { from: 23, to: 29, sub: "夜深了，早點休息", white: [["這麼晚還在努力…早點睡好嗎", "sad"], ["夜深了，小白陪你", "happy"]], brown: [["熬夜的話小棕會生氣喔！", "angry"], ["快去睡覺！明天再做！", "angry"]] }
+    { from: 5, to: 8, sub: "清晨好，從一件小事開始今天", white: [["早起的你好厲害！", "happy"], ["天才剛亮呢，伸個懶腰～", "happy"]], brown: [["清晨空氣好好，先做一件小事吧", "happy"], ["早安～慢慢醒來就好", "happy"]] },
+    { from: 8, to: 11, sub: "早安，今天也一起加油", white: [["早安！今天也一起加油", "happy"], ["吃早餐了沒？", "happy"]], brown: [["先把最重要的做掉吧！", "happy"], ["新的一天，你一定可以的", "happy"]] },
+    { from: 11, to: 13, sub: "午安，記得好好吃飯", white: [["午安～記得吃飯喔", "happy"], ["中午了，休息一下", "happy"]], brown: [["吃飽才有力氣做事！", "happy"], ["吃點好吃的犒賞自己吧", "happy"]] },
+    { from: 13, to: 17, sub: "午後也要打起精神", white: [["下午有點睏，起來伸展一下", "happy"], ["喝杯水，再拚一下", "happy"]], brown: [["再撐一下，你可以的！", "happy"], ["午後陽光好舒服，一起加油", "happy"]] },
+    { from: 17, to: 19, sub: "傍晚了，今天辛苦了", white: [["傍晚了，今天辛苦了", "happy"], ["天快黑了，收個尾吧", "happy"]], brown: [["再完成一件就休息！", "happy"], ["今天做了好多，給自己拍拍手", "happy"]] },
+    { from: 19, to: 23, sub: "晚上好，放鬆一點也沒關係", white: [["晚上好，放鬆一點也沒關係", "happy"], ["睡前把明天的事排好吧", "happy"]], brown: [["今天做了好多事，好棒！", "happy"], ["泡個熱茶，慢慢來", "happy"]] },
+    { from: 23, to: 29, sub: "夜深了，早點休息", white: [["這麼晚還在努力，辛苦了", "happy"], ["夜深了，小白陪你", "happy"]], brown: [["早點睡，明天會更有精神喔", "happy"], ["晚安～做個好夢", "happy"]] }
   ];
   function period() {
     var h = new Date().getHours(); if (h < 5) h += 24;
@@ -602,7 +627,7 @@ button { cursor: pointer; }
     if (sleeping) {
       sleeping = false;
       both(function (w) { bears[w].el.classList.remove("sleep"); baseMood(w); });
-      say("brown", pick(LINES.wake), 2400, "angry");
+      say("brown", pick(LINES.wake), 2400, "happy");
     }
     clearTimeout(idleTimer);
     idleTimer = setTimeout(function () {
@@ -615,15 +640,149 @@ button { cursor: pointer; }
   function setMood() {
     var over = state.tasks.some(function (t) { var i = dueInfo(t); return i && i.cls === "overdue"; });
     both(function (w) {
-      var base = over ? (w === "brown" ? "angry" : "") : "";
+      var base = "";
       if (bears[w].base !== base) { bears[w].base = base; baseMood(w); }
     });
   }
+
+  // ---------- Soothing sound: generated music box + soft pads, gentle effects ----------
+  var Sound = (function () {
+    var PREF = "bear-buddy-todo:sound";
+    var prefs = { music: true, sfx: true };
+    try { var raw = localStorage.getItem(PREF); if (raw) prefs = Object.assign(prefs, JSON.parse(raw)); } catch (e) {}
+    function savePrefs() { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch (e) {} }
+
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = null, master, musicBus, sfxBus, verb, timer = 0, nextBeat = 0, beat = 0;
+    function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function impulse(sec) {
+      var len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (var c = 0; c < 2; c++) {
+        var d = buf.getChannelData(c);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      }
+      return buf;
+    }
+    function init() {
+      if (ctx || !AC) return !!ctx;
+      try { ctx = new AC(); } catch (e) { return false; }
+      master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
+      verb = ctx.createConvolver(); verb.buffer = impulse(3.2);
+      var wet = ctx.createGain(); wet.gain.value = 0.45; verb.connect(wet); wet.connect(master);
+      musicBus = ctx.createGain(); musicBus.gain.value = 0;
+      musicBus.connect(master); musicBus.connect(verb);
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.5;
+      sfxBus.connect(master); sfxBus.connect(verb);
+      return true;
+    }
+
+    // one soft note: sine body + quiet overtone, gentle envelope
+    function note(bus, midi, t, dur, vol, attack, bright) {
+      var f = mtof(midi);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + (attack || 0.01));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g.connect(bus);
+      var o1 = ctx.createOscillator(); o1.type = "sine"; o1.frequency.value = f; o1.connect(g);
+      o1.start(t); o1.stop(t + dur + 0.05);
+      if (bright) {
+        var g2 = ctx.createGain(); g2.gain.value = bright; g2.connect(g);
+        var o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = f * 3.01; o2.connect(g2);
+        o2.start(t); o2.stop(t + dur + 0.05);
+      }
+    }
+
+    // Gentle progression in F major: Fmaj7, Dm7, Bbmaj7, C6 (4 beats each, 66 bpm)
+    var CHORDS = [[53, 57, 60, 64], [50, 57, 60, 65], [46, 53, 57, 62], [48, 55, 57, 64]];
+    var SCALE = [72, 74, 77, 79, 81, 84, 86];   // F major pentatonic, music-box register
+    var BEAT = 60 / 66;
+    var last = 77;
+    function schedule() {
+      while (nextBeat < ctx.currentTime + 0.6) {
+        var bar = Math.floor(beat / 4) % CHORDS.length, chord = CHORDS[bar];
+        if (beat % 4 === 0) {
+          chord.forEach(function (m, i) { note(musicBus, m, nextBeat + i * 0.04, BEAT * 4.6, 0.05, 1.2, 0); });
+          note(musicBus, chord[0] - 12, nextBeat, BEAT * 4.2, 0.06, 0.6, 0);
+        }
+        if (Math.random() < (beat % 2 === 0 ? 0.75 : 0.35)) {
+          var i = SCALE.indexOf(last); if (i < 0) i = 2;
+          i = Math.max(0, Math.min(SCALE.length - 1, i + Math.round((Math.random() - 0.5) * 3)));
+          last = SCALE[i];
+          var off = Math.random() < 0.3 ? BEAT / 2 : 0;
+          note(musicBus, last, nextBeat + off, 2.2, 0.07, 0.008, 0.12);
+        }
+        nextBeat += BEAT; beat++;
+      }
+    }
+    function startMusic() {
+      if (!ctx || timer) return;
+      nextBeat = ctx.currentTime + 0.1;
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setTargetAtTime(0.9, ctx.currentTime, 1.2);
+      schedule(); timer = setInterval(schedule, 200);
+    }
+    function stopMusic() {
+      if (!ctx) return;
+      clearInterval(timer); timer = 0;
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
+    }
+    function sync() {
+      if (!ctx) return;
+      if (prefs.music && !document.hidden) startMusic(); else stopMusic();
+    }
+
+    // Unlock on the first tap or key press (browsers require a gesture)
+    function unlock() {
+      if (!init()) return;
+      if (ctx.state === "suspended") ctx.resume();
+      sync();
+    }
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("keydown", unlock);
+    document.addEventListener("visibilitychange", sync);
+
+    var FX = {
+      pat: [[84, 0], [88, 0.09]],
+      done: [[72, 0], [76, 0.08], [79, 0.16], [84, 0.26]],
+      allDone: [[72, 0], [76, 0.1], [79, 0.2], [84, 0.3], [88, 0.42], [91, 0.56]],
+      add: [[79, 0], [84, 0.1]],
+      drop: [[67, 0]],
+      remove: [[76, 0], [72, 0.12]],
+      tap: [[81, 0]],
+      undo: [[77, 0], [74, 0.12]]
+    };
+    function sfx(name) {
+      if (!prefs.sfx || !ctx || ctx.state !== "running") return;
+      var t = ctx.currentTime + 0.01;
+      (FX[name] || FX.tap).forEach(function (n) { note(sfxBus, n[0], t + n[1], 1.1, 0.22, 0.006, 0.18); });
+    }
+
+    function renderButtons() {
+      var m = $("#btnMusic"), f = $("#btnSfx");
+      m.setAttribute("aria-pressed", prefs.music ? "true" : "false");
+      m.title = prefs.music ? "背景音樂：開（點一下靜音）" : "背景音樂：關（點一下播放）";
+      f.setAttribute("aria-pressed", prefs.sfx ? "true" : "false");
+      f.title = prefs.sfx ? "音效：開（點一下靜音）" : "音效：關（點一下開啟）";
+    }
+    $("#btnMusic").addEventListener("click", function () {
+      prefs.music = !prefs.music; savePrefs(); renderButtons(); unlock(); sync();
+    });
+    $("#btnSfx").addEventListener("click", function () {
+      prefs.sfx = !prefs.sfx; savePrefs(); renderButtons(); unlock(); sfx("tap");
+    });
+    renderButtons();
+    if (!AC) { $("#soundCtl").hidden = true; }
+    return { sfx: sfx };
+  })();
 
   // Pat
   var pokes = [];
   function pat(which) {
     state.pats++; save(); renderStats();
+    Sound.sfx("pat");
     if (sleeping) return;
     act(which, "squish", 460);
     var now = Date.now();
@@ -762,7 +921,7 @@ button { cursor: pointer; }
   $("#addForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var title = $("#newTitle").value.trim();
-    if (!title) { say("white", "先寫下要做什麼喔", 2200, "angry"); $("#newTitle").focus(); return; }
+    if (!title) { say("white", "先寫下要做什麼喔", 2200, "happy"); $("#newTitle").focus(); return; }
     var date = $("#newDate").value, time = $("#newTime").value;
     if (time && !date) date = ymd(new Date());
     state.tasks.unshift({ id: uid(), title: title, pri: $("#newPri").value, date: date, time: time, done: false, createdAt: Date.now() });
@@ -770,6 +929,7 @@ button { cursor: pointer; }
     $("#newTitle").value = ""; $("#newDate").value = ""; $("#newTime").value = ""; $("#newPri").value = "";
     if (filter === "done") setFilter("all"); else render();
     act("brown", "wave", 900);
+    Sound.sfx("add");
     say("brown", pick(date ? LINES.addDue : LINES.add), 2400, "happy");
   });
 
@@ -797,6 +957,7 @@ button { cursor: pointer; }
     if (t.done) {
       if (li) burst(li.querySelector(".check"), ["✦", "♥", "★"], 8);
       var allDone = state.tasks.length && state.tasks.every(function (x) { return x.done; });
+      Sound.sfx(allDone ? "allDone" : "done");
       both(function (w) { act(w, "jump", 720); emote(w, "happy", 1600); });
       if (allDone) {
         say("white", pick(LINES.allDone), 3400, "happy");
@@ -806,7 +967,8 @@ button { cursor: pointer; }
         say(Math.random() < .5 ? "white" : "brown", pick(LINES.done), 2400, "happy");
       }
     } else {
-      say("white", pick(LINES.undo), 2400, "sad");
+      Sound.sfx("undo");
+      say("white", pick(LINES.undo), 2400, "happy");
     }
     render();
   }
@@ -848,6 +1010,7 @@ button { cursor: pointer; }
     clearTimeout(clearTimer); clearArmed = false; btn.textContent = "清除已完成";
     state.tasks = state.tasks.filter(function (t) { return !t.done; });
     save(); render();
+    Sound.sfx("remove");
     say("white", pick(LINES.delHappy), 2200, "happy");
   });
 
@@ -883,6 +1046,7 @@ button { cursor: pointer; }
       state.tasks = state.tasks.filter(function (x) { return x !== t; });
       save();
       setTimeout(render, 160);
+      Sound.sfx("remove");
       if (Math.random() < .3) say("white", pick(LINES.delSad), 2400, "sad");
       else say("white", pick(LINES.delHappy), 2200, "happy");
     }
@@ -890,7 +1054,7 @@ button { cursor: pointer; }
     else if (a === "pri") {
       t.pri = t.pri === "high" ? "low" : t.pri === "low" ? "" : "high";
       save(); render();
-      if (t.pri === "high") say("brown", "最重要的事，先做它！", 2200, "angry");
+      if (t.pri === "high") say("brown", "最重要的事，我們一起先做！", 2200, "happy");
     }
     else if (a === "due") { editingDue = t.id; render(); var d = listEl.querySelector("[data-edit-date]"); if (d) d.focus(); }
     else if (a === "due-save") {
@@ -967,6 +1131,7 @@ button { cursor: pointer; }
     if (ids.join() === oldIds.join()) return;
     applyOrder(ids);
     renderStats();
+    Sound.sfx("drop");
     both(function (w) { act(w, "squish", 460); });
     say("white", pick(LINES.drag), 2200, "happy");
   }
@@ -985,10 +1150,10 @@ button { cursor: pointer; }
           var busy = state.tasks.some(function (t) { return !t.done; });
           var over = state.tasks.some(function (t) { var i = dueInfo(t); return i && i.cls === "overdue"; });
           var r = Math.random();
-          if (over && r < .5) say(w, pick(LINES.overdueAngry), 2600, "angry");
-          else if (r < .45) say(w, pick(LINES.idleHappy), 2200, "happy");
-          else if (r < .85) say(w, pick(busy ? LINES.idleAngryBusy : LINES.idleAngryFree), 2400, "angry");
-          else say(w, pick(over ? LINES.overdueSad : LINES.idleSad), 2600, "sad");
+          if (over && r < .35) say(w, pick(LINES.overduePout), 2600, "angry");
+          else if (r < .6) say(w, pick(LINES.idleHappy), 2200, "happy");
+          else if (r < .88) say(w, pick(busy ? LINES.idlePoutBusy : LINES.idlePoutFree), 2400, "angry");
+          else say(w, pick(over ? LINES.overdueSad : LINES.idleSoft), 2600, "sad");
         }
       }
       idleChat();
@@ -1102,7 +1267,7 @@ button { cursor: pointer; }
     setTimeout(function () {
       act("brown", "wave", 900);
       if (over) {
-        if (Math.random() < .75) say("brown", pick(LINES.overdueAngry), 3200, "angry");
+        if (Math.random() < .75) say("brown", pick(LINES.overduePout), 3200, "angry");
         else say("brown", pick(LINES.overdueSad), 3200, "sad");
       } else if (soon) say("brown", pick(LINES.soon), 3000, "happy");
       else if (!state.tasks.length) say("brown", pick(LINES.empty), 3000, "happy");
